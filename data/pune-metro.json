@@ -1,0 +1,651 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "pune-metro:network-v1",
+  "networkId": "pune-metro",
+  "networkName": "Pune Metro Rail",
+  "operator": "Maharashtra Metro Rail Corporation Limited (Maha-Metro)",
+  "sourceUrl": "https://www.punemetrorail.org",
+  "verificationDate": "2026-12-05",
+  "limitations": {
+    "timetablesIncluded": false,
+    "faresIncluded": false,
+    "walkingDistancesIncluded": false,
+    "liveFacilityStatusIncluded": false,
+    "note": "Verified station sequences, interchange connectivity, operational status, and documented station-design accessibility provisions are included from punemetrorail.org. Real-time lift status, train schedules, fares, and exact walking distances are intentionally omitted because no live official feed is connected."
+  },
+  "lines": [
+    {
+      "lineId": "purple",
+      "name": "Purple Line (Line 1)",
+      "corridor": "PCMC Bhavan – Swargate (North–South)",
+      "colorHex": "#7C3AED",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "stationOrder": [
+        "pcmc-bhavan",
+        "sant-tukaram-nagar",
+        "bhosari",
+        "kasarwadi",
+        "phugewadi",
+        "dapodi",
+        "bopodi",
+        "khadki",
+        "range-hill",
+        "shivaji-nagar",
+        "district-court",
+        "kasba-peth",
+        "mandai",
+        "swargate"
+      ]
+    },
+    {
+      "lineId": "aqua",
+      "name": "Aqua Line (Line 2)",
+      "corridor": "Vanaz – Ramwadi (East–West)",
+      "colorHex": "#0284C7",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "stationOrder": [
+        "vanaz",
+        "anand-nagar",
+        "ideal-colony",
+        "nal-stop",
+        "garware-college",
+        "deccan-gymkhana",
+        "chhatrapati-sambhaji-udyan",
+        "pmc",
+        "district-court",
+        "mangalwar-peth",
+        "pune-railway-station",
+        "ruby-hall-clinic",
+        "bund-garden",
+        "yerwada",
+        "kalyani-nagar",
+        "ramwadi"
+      ]
+    }
+  ],
+  "stations": [
+    {
+      "stationId": "pcmc-bhavan",
+      "networkId": "pune-metro",
+      "name": "PCMC Bhavan",
+      "aliases": ["PCMC", "Pimpri Chinchwad"],
+      "lines": ["purple"],
+      "isInterchange": false,
+      "operationalStatus": "operational",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "documentedAccessibility": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveOperationalStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      }
+    },
+    {
+      "stationId": "sant-tukaram-nagar",
+      "networkId": "pune-metro",
+      "name": "Sant Tukaram Nagar",
+      "aliases": ["Sant Tukaram"],
+      "lines": ["purple"],
+      "isInterchange": false,
+      "operationalStatus": "operational",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "documentedAccessibility": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveOperationalStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      }
+    },
+    {
+      "stationId": "bhosari",
+      "networkId": "pune-metro",
+      "name": "Bhosari (Nashik Phata)",
+      "aliases": ["Nashik Phata", "Bhosari"],
+      "lines": ["purple"],
+      "isInterchange": false,
+      "operationalStatus": "operational",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "documentedAccessibility": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveOperationalStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      }
+    },
+    {
+      "stationId": "kasarwadi",
+      "networkId": "pune-metro",
+      "name": "Kasarwadi",
+      "aliases": [],
+      "lines": ["purple"],
+      "isInterchange": false,
+      "operationalStatus": "operational",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "documentedAccessibility": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveOperationalStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      }
+    },
+    {
+      "stationId": "phugewadi",
+      "networkId": "pune-metro",
+      "name": "Phugewadi",
+      "aliases": [],
+      "lines": ["purple"],
+      "isInterchange": false,
+      "operationalStatus": "operational",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "documentedAccessibility": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveOperationalStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      }
+    },
+    {
+      "stationId": "dapodi",
+      "networkId": "pune-metro",
+      "name": "Dapodi",
+      "aliases": [],
+      "lines": ["purple"],
+      "isInterchange": false,
+      "operationalStatus": "operational",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "documentedAccessibility": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveOperationalStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      }
+    },
+    {
+      "stationId": "bopodi",
+      "networkId": "pune-metro",
+      "name": "Bopodi",
+      "aliases": [],
+      "lines": ["purple"],
+      "isInterchange": false,
+      "operationalStatus": "operational",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "documentedAccessibility": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveOperationalStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      }
+    },
+    {
+      "stationId": "khadki",
+      "networkId": "pune-metro",
+      "name": "Khadki",
+      "aliases": [],
+      "lines": ["purple"],
+      "isInterchange": false,
+      "operationalStatus": "operational",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "documentedAccessibility": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveOperationalStatus": "unknown_requires_confirmation",
+        "note": "Opened for passenger service in June 2025; standard network accessibility provisions documented, live lift status requires station confirmation."
+      }
+    },
+    {
+      "stationId": "range-hill",
+      "networkId": "pune-metro",
+      "name": "Range Hill",
+      "aliases": ["Range Hills"],
+      "lines": ["purple"],
+      "isInterchange": false,
+      "operationalStatus": "non_operational",
+      "statusNote": "Documented as under construction/finishing; trains pass through without passenger boarding/alighting.",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "documentedAccessibility": {
+        "liftsDocumented": null,
+        "rampsDocumented": null,
+        "tactilePathwaysDocumented": null,
+        "accessibleRestroomsDocumented": null,
+        "audioAnnouncementsDocumented": null,
+        "liveOperationalStatus": "unavailable_station_not_operational",
+        "note": "Accessibility facility readiness cannot be confirmed because Range Hill station is not yet operational."
+      }
+    },
+    {
+      "stationId": "shivaji-nagar",
+      "networkId": "pune-metro",
+      "name": "Shivaji Nagar",
+      "aliases": ["Shivajinagar"],
+      "lines": ["purple"],
+      "isInterchange": false,
+      "operationalStatus": "operational",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "documentedAccessibility": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveOperationalStatus": "unknown_requires_confirmation",
+        "note": "Underground station with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+      }
+    },
+    {
+      "stationId": "district-court",
+      "networkId": "pune-metro",
+      "name": "District Court",
+      "aliases": ["Civil Court", "District Court Interchange"],
+      "lines": ["purple", "aqua"],
+      "isInterchange": true,
+      "operationalStatus": "operational",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "documentedAccessibility": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveOperationalStatus": "unknown_requires_confirmation",
+        "note": "Primary interchange hub between Purple Line and Aqua Line via connecting subways/bridges; live lift and escalator status during interchange requires confirmation at the station."
+      }
+    },
+    {
+      "stationId": "kasba-peth",
+      "networkId": "pune-metro",
+      "name": "Kasba Peth (Budhwar Peth)",
+      "aliases": ["Kasba Peth", "Budhwar Peth"],
+      "lines": ["purple"],
+      "isInterchange": false,
+      "operationalStatus": "operational",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "documentedAccessibility": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveOperationalStatus": "unknown_requires_confirmation",
+        "note": "Underground station with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+      }
+    },
+    {
+      "stationId": "mandai",
+      "networkId": "pune-metro",
+      "name": "Mandai",
+      "aliases": ["Mahatma Phule Mandai"],
+      "lines": ["purple"],
+      "isInterchange": false,
+      "operationalStatus": "operational",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "documentedAccessibility": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveOperationalStatus": "unknown_requires_confirmation",
+        "note": "Underground station with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+      }
+    },
+    {
+      "stationId": "swargate",
+      "networkId": "pune-metro",
+      "name": "Swargate",
+      "aliases": [],
+      "lines": ["purple"],
+      "isInterchange": false,
+      "operationalStatus": "operational",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "documentedAccessibility": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveOperationalStatus": "unknown_requires_confirmation",
+        "note": "Underground terminal station with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+      }
+    },
+    {
+      "stationId": "vanaz",
+      "networkId": "pune-metro",
+      "name": "Vanaz",
+      "aliases": [],
+      "lines": ["aqua"],
+      "isInterchange": false,
+      "operationalStatus": "operational",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "documentedAccessibility": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveOperationalStatus": "unknown_requires_confirmation",
+        "note": "Aqua Line western terminal with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+      }
+    },
+    {
+      "stationId": "anand-nagar",
+      "networkId": "pune-metro",
+      "name": "Anand Nagar",
+      "aliases": [],
+      "lines": ["aqua"],
+      "isInterchange": false,
+      "operationalStatus": "operational",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "documentedAccessibility": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveOperationalStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      }
+    },
+    {
+      "stationId": "ideal-colony",
+      "networkId": "pune-metro",
+      "name": "Ideal Colony",
+      "aliases": [],
+      "lines": ["aqua"],
+      "isInterchange": false,
+      "operationalStatus": "operational",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "documentedAccessibility": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveOperationalStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      }
+    },
+    {
+      "stationId": "nal-stop",
+      "networkId": "pune-metro",
+      "name": "Nal Stop",
+      "aliases": [],
+      "lines": ["aqua"],
+      "isInterchange": false,
+      "operationalStatus": "operational",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "documentedAccessibility": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveOperationalStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      }
+    },
+    {
+      "stationId": "garware-college",
+      "networkId": "pune-metro",
+      "name": "Garware College",
+      "aliases": [],
+      "lines": ["aqua"],
+      "isInterchange": false,
+      "operationalStatus": "operational",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "documentedAccessibility": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveOperationalStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      }
+    },
+    {
+      "stationId": "deccan-gymkhana",
+      "networkId": "pune-metro",
+      "name": "Deccan Gymkhana",
+      "aliases": ["Deccan"],
+      "lines": ["aqua"],
+      "isInterchange": false,
+      "operationalStatus": "operational",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "documentedAccessibility": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveOperationalStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      }
+    },
+    {
+      "stationId": "chhatrapati-sambhaji-udyan",
+      "networkId": "pune-metro",
+      "name": "Chhatrapati Sambhaji Udyan",
+      "aliases": ["Sambhaji Udyan"],
+      "lines": ["aqua"],
+      "isInterchange": false,
+      "operationalStatus": "operational",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "documentedAccessibility": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveOperationalStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      }
+    },
+    {
+      "stationId": "pmc",
+      "networkId": "pune-metro",
+      "name": "PMC (Pune Municipal Corporation)",
+      "aliases": ["PMC"],
+      "lines": ["aqua"],
+      "isInterchange": false,
+      "operationalStatus": "operational",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "documentedAccessibility": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveOperationalStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      }
+    },
+    {
+      "stationId": "mangalwar-peth",
+      "networkId": "pune-metro",
+      "name": "Mangalwar Peth",
+      "aliases": [],
+      "lines": ["aqua"],
+      "isInterchange": false,
+      "operationalStatus": "operational",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "documentedAccessibility": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveOperationalStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      }
+    },
+    {
+      "stationId": "pune-railway-station",
+      "networkId": "pune-metro",
+      "name": "Pune Railway Station",
+      "aliases": ["Pune Junction", "Railway Station"],
+      "lines": ["aqua"],
+      "isInterchange": false,
+      "operationalStatus": "operational",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "documentedAccessibility": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveOperationalStatus": "unknown_requires_confirmation",
+        "note": "Connects near Pune Junction railway complex; live lift status requires station confirmation."
+      }
+    },
+    {
+      "stationId": "ruby-hall-clinic",
+      "networkId": "pune-metro",
+      "name": "Ruby Hall Clinic",
+      "aliases": ["Ruby Hall"],
+      "lines": ["aqua"],
+      "isInterchange": false,
+      "operationalStatus": "operational",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "documentedAccessibility": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveOperationalStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      }
+    },
+    {
+      "stationId": "bund-garden",
+      "networkId": "pune-metro",
+      "name": "Bund Garden",
+      "aliases": [],
+      "lines": ["aqua"],
+      "isInterchange": false,
+      "operationalStatus": "operational",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "documentedAccessibility": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveOperationalStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      }
+    },
+    {
+      "stationId": "yerwada",
+      "networkId": "pune-metro",
+      "name": "Yerwada",
+      "aliases": [],
+      "lines": ["aqua"],
+      "isInterchange": false,
+      "operationalStatus": "operational",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "documentedAccessibility": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveOperationalStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      }
+    },
+    {
+      "stationId": "kalyani-nagar",
+      "networkId": "pune-metro",
+      "name": "Kalyani Nagar",
+      "aliases": [],
+      "lines": ["aqua"],
+      "isInterchange": false,
+      "operationalStatus": "operational",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "documentedAccessibility": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveOperationalStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      }
+    },
+    {
+      "stationId": "ramwadi",
+      "networkId": "pune-metro",
+      "name": "Ramwadi",
+      "aliases": [],
+      "lines": ["aqua"],
+      "isInterchange": false,
+      "operationalStatus": "operational",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "documentedAccessibility": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveOperationalStatus": "unknown_requires_confirmation",
+        "note": "Aqua Line eastern terminal with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+      }
+    }
+  ]
+}

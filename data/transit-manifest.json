@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0.0",
+  "status": "loaded",
+  "policy": "Only independently verified Pune Metro lines, station sequences, operational statuses, and documented accessibility provisions from punemetrorail.org are included. Unverified timetables, fares, walking distances, and live lift statuses are excluded.",
+  "datasets": [
+    {
+      "id": "pune-metro:network-v1",
+      "file": "data/pune-metro.json",
+      "networkId": "pune-metro",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05",
+      "verified": true
+    }
+  ]
+}
