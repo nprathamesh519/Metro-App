@@ -1,12 +1,13 @@
-import { AlertTriangle, CreditCard, Volume2 } from 'lucide-react';
 import { BrowserRouter, Navigate, Route as RouterRoute, Routes } from 'react-router-dom';
 import { CapabilitiesProvider } from '@/context/CapabilitiesContext';
 import { PreferencesProvider } from '@/context/PreferencesContext';
 import { Layout } from '@/components/Layout';
-import { UpcomingFeaturePage } from '@/components/UpcomingFeaturePage';
 import { AboutPage } from '@/pages/AboutPage';
+import { AnnouncementInterpreterPage } from '@/pages/AnnouncementInterpreterPage';
+import { AssistanceCardPage } from '@/pages/AssistanceCardPage';
 import { AssistantPage } from '@/pages/AssistantPage';
 import { HomePage } from '@/pages/HomePage';
+import { IssueReportPage } from '@/pages/IssueReportPage';
 import { JourneyPlannerPage } from '@/pages/JourneyPlannerPage';
 import { JourneyRecoveryPage } from '@/pages/JourneyRecoveryPage';
 import { PreferencesPage } from '@/pages/PreferencesPage';
@@ -24,22 +25,12 @@ export function App() {
               <RouterRoute path="/visual-navigator" element={<VisualNavigatorPage />} />
               <RouterRoute
                 path="/announcement-interpreter"
-                element={
-                  <UpcomingFeaturePage featureId="announcementInterpreter" icon={Volume2} />
-                }
+                element={<AnnouncementInterpreterPage />}
               />
               <RouterRoute path="/assistant" element={<AssistantPage />} />
               <RouterRoute path="/journey-recovery" element={<JourneyRecoveryPage />} />
-              <RouterRoute
-                path="/assistance-card"
-                element={
-                  <UpcomingFeaturePage featureId="smartAssistanceCard" icon={CreditCard} />
-                }
-              />
-              <RouterRoute
-                path="/report-issue"
-                element={<UpcomingFeaturePage featureId="issueReporting" icon={AlertTriangle} />}
-              />
+              <RouterRoute path="/assistance-card" element={<AssistanceCardPage />} />
+              <RouterRoute path="/report-issue" element={<IssueReportPage />} />
               <RouterRoute path="/preferences" element={<PreferencesPage />} />
               <RouterRoute path="/about" element={<AboutPage />} />
               <RouterRoute path="*" element={<Navigate to="/" replace />} />

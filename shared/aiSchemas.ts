@@ -1,8 +1,71 @@
 import { z } from 'zod';
-import { JOURNEY_STAGES, PASSENGER_PROFILES, SUPPORTED_LANGUAGES } from './preferences.js';
+import {
+  ACCESSIBILITY_ISSUE_CATEGORY_IDS,
+  ASSISTANCE_NEED_IDS,
+  JOURNEY_STAGES,
+  PASSENGER_PROFILES,
+  SUPPORTED_LANGUAGES,
+} from './preferences.js';
 
 export const ALLOWED_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 export const MAX_IMAGE_BYTES = 4 * 1024 * 1024; // 4 MB decoded limit
+
+export const ALLOWED_AUDIO_MIME_TYPES = [
+  'audio/webm',
+  'audio/ogg',
+  'audio/mp3',
+  'audio/mpeg',
+  'audio/wav',
+  'audio/mp4',
+  'audio/x-m4a',
+  'audio/aac',
+  'audio/flac',
+] as const;
+export const MAX_AUDIO_BYTES = 4 * 1024 * 1024; // 4 MB decoded limit
+
+export function normalizeAudioMimeType(rawMime: string): string {
+  return rawMime.split(';')[0]?.trim().toLowerCase() ?? '';
+}
+
+export const audioPayloadSchema = z
+  .object({
+    mimeType: z
+      .string()
+      .trim()
+      .transform(normalizeAudioMimeType)
+      .refine(
+        (val): val is (typeof ALLOWED_AUDIO_MIME_TYPES)[number] =>
+          (ALLOWED_AUDIO_MIME_TYPES as readonly string[]).includes(val),
+        {
+          message:
+            'Unsupported audio format. Use WEBM, OGG, MP3, WAV, M4A, AAC, MP4 audio, or FLAC.',
+        },
+      ),
+    dataBase64: z
+      .string()
+      .trim()
+      .min(16, 'Audio recording is empty or invalid.')
+      .max(6_000_000, 'Encoded audio exceeds maximum allowed size.'),
+  })
+  .superRefine((val, ctx) => {
+    const cleaned = val.dataBase64.replace(/^data:audio\/[a-zA-Z0-9.+-]+(?:;[^;,]+)*;base64,/, '');
+    if (!/^[A-Za-z0-9+/=]+$/.test(cleaned)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['dataBase64'],
+        message: 'Audio payload must be valid base64-encoded data.',
+      });
+      return;
+    }
+    const approxBytes = Math.floor((cleaned.length * 3) / 4);
+    if (approxBytes > MAX_AUDIO_BYTES) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['dataBase64'],
+        message: 'Decoded audio size exceeds the 4 MB limit.',
+      });
+    }
+  });
 
 export const imagePayloadSchema = z
   .object({
@@ -194,6 +257,214 @@ export const STRUCTURED_MOBILITY_GUIDANCE_JSON_SCHEMA = {
     requiresStaffConfirmation: {
       type: 'boolean',
       description: 'True when signage is unclear or when live station conditions/accessibility paths require staff confirmation.',
+    },
+  },
+} as const;
+
+export const audioAnnouncementRequestSchema = z.object({
+  audio: audioPayloadSchema,
+  question: z.string().trim().max(500).optional(),
+  context: passengerMobilityContextSchema,
+});
+
+export const announcementGuidanceSchema = z.object({
+  language: z.enum(['en', 'mr', 'hi']),
+  clarity: z.enum(['clear', 'partially_unclear', 'unclear']),
+  heardAudioLanguage: z.string().trim().min(1).max(80),
+  transcriptOrSummary: z.string().trim().min(1).max(1600),
+  translatedSummary: z.string().trim().min(1).max(1600),
+  recommendedNextAction: z.array(z.string().trim().min(1).max(400)).min(1).max(8),
+  mentionedStationsOrPlatforms: z.array(z.string().trim().min(1).max(120)).max(10),
+  unclearOrUnconfirmedDetails: z.array(z.string().trim().min(1).max(400)).max(10),
+  clarificationPrompt: z.string().trim().min(1).max(400).nullable(),
+  requiresStaffConfirmation: z.boolean(),
+  evidence: z.array(evidenceItemSchema).min(1).max(12),
+});
+
+export const ANNOUNCEMENT_GUIDANCE_JSON_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: [
+    'language',
+    'clarity',
+    'heardAudioLanguage',
+    'transcriptOrSummary',
+    'translatedSummary',
+    'recommendedNextAction',
+    'mentionedStationsOrPlatforms',
+    'unclearOrUnconfirmedDetails',
+    'clarificationPrompt',
+    'requiresStaffConfirmation',
+    'evidence',
+  ],
+  properties: {
+    language: { type: 'string', enum: ['en', 'mr', 'hi'] },
+    clarity: { type: 'string', enum: ['clear', 'partially_unclear', 'unclear'] },
+    heardAudioLanguage: {
+      type: 'string',
+      description: 'Spoken language detected in the announcement clip (or "Unclear").',
+    },
+    transcriptOrSummary: {
+      type: 'string',
+      description: 'Faithful transcript or close summary ONLY of clearly heard audio words. Never guess unclear platform numbers or delays.',
+    },
+    translatedSummary: {
+      type: 'string',
+      description: 'Meaningful translation/explanation in the requested passenger language.',
+    },
+    recommendedNextAction: {
+      type: 'array',
+      items: { type: 'string' },
+      minItems: 1,
+      description: 'Safe, actionable steps tailored to the passenger context and what was actually heard.',
+    },
+    mentionedStationsOrPlatforms: {
+      type: 'array',
+      items: { type: 'string' },
+      description: 'Stations, lines, or platform numbers explicitly audible in the recording; empty if not clearly heard.',
+    },
+    unclearOrUnconfirmedDetails: {
+      type: 'array',
+      items: { type: 'string' },
+      description: 'Parts obscured by background noise or requiring station staff verification.',
+    },
+    clarificationPrompt: {
+      type: ['string', 'null'],
+      description: 'Explicit request for a clearer recording or staff confirmation when audio is unclear or noisy; null if clear.',
+    },
+    requiresStaffConfirmation: { type: 'boolean' },
+    evidence: STRUCTURED_MOBILITY_GUIDANCE_JSON_SCHEMA.properties.evidence,
+  },
+} as const;
+
+export const assistanceCardRequestSchema = z
+  .object({
+    selectedNeeds: z.array(z.enum(ASSISTANCE_NEED_IDS)).max(7).default([]),
+    customNote: z.string().trim().max(400).optional(),
+    context: passengerMobilityContextSchema,
+  })
+  .superRefine((val, ctx) => {
+    const hasNeeds = val.selectedNeeds.length > 0;
+    const hasNote = Boolean(val.customNote && val.customNote.trim().length > 0);
+    if (!hasNeeds && !hasNote) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['selectedNeeds'],
+        message: 'Select at least one assistance requirement or describe your need.',
+      });
+    }
+  });
+
+export const assistanceCardContentSchema = z.object({
+  titleEn: z.string().trim().min(1).max(120),
+  titleMr: z.string().trim().min(1).max(160),
+  titleHi: z.string().trim().min(1).max(160),
+  messageEn: z.string().trim().min(1).max(500),
+  messageMr: z.string().trim().min(1).max(600),
+  messageHi: z.string().trim().min(1).max(600),
+  stationContextLabel: z.string().trim().min(1).max(160).nullable(),
+  disclaimerNote: z.string().trim().min(1).max(300),
+});
+
+export const ASSISTANCE_CARD_JSON_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: [
+    'titleEn',
+    'titleMr',
+    'titleHi',
+    'messageEn',
+    'messageMr',
+    'messageHi',
+    'stationContextLabel',
+    'disclaimerNote',
+  ],
+  properties: {
+    titleEn: { type: 'string', description: 'Short high-contrast heading in English.' },
+    titleMr: { type: 'string', description: 'Short high-contrast heading in Marathi (Devanagari).' },
+    titleHi: { type: 'string', description: 'Short high-contrast heading in Hindi (Devanagari).' },
+    messageEn: { type: 'string', description: 'Concise, polite request for metro staff in English.' },
+    messageMr: { type: 'string', description: 'Concise, polite request for metro staff in Marathi (Devanagari).' },
+    messageHi: { type: 'string', description: 'Concise, polite request for metro staff in Hindi (Devanagari).' },
+    stationContextLabel: {
+      type: ['string', 'null'],
+      description: 'Confirmed station / destination label if provided in context, otherwise null.',
+    },
+    disclaimerNote: {
+      type: 'string',
+      description: 'Brief neutral note stating only passenger-selected assistance items are shown.',
+    },
+  },
+} as const;
+
+export const issueReportRequestSchema = z
+  .object({
+    image: imagePayloadSchema,
+    category: z.enum(ACCESSIBILITY_ISSUE_CATEGORY_IDS),
+    stationId: z.string().trim().max(80).optional(),
+    confirmedStationName: z.string().trim().max(120).optional(),
+    description: z.string().trim().max(1000).optional(),
+    language: z.enum(['en', 'mr', 'hi']).default('en'),
+  })
+  .superRefine((val, ctx) => {
+    const hasId = Boolean(val.stationId && val.stationId.trim().length > 0);
+    const hasName = Boolean(val.confirmedStationName && val.confirmedStationName.trim().length > 0);
+    if (!hasId && !hasName) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['stationId'],
+        message: 'Confirm the station where this issue was observed before generating a report.',
+      });
+    }
+  });
+
+export const issueReportModelOutputSchema = z.object({
+  issueCategoryLabel: z.string().trim().min(1).max(120),
+  observedInformation: z.array(z.string().trim().min(1).max(400)).min(1).max(10),
+  passengerImpact: z.string().trim().min(1).max(600),
+  description: z.string().trim().min(1).max(1000),
+  suggestedCorrectiveAction: z.array(z.string().trim().min(1).max(400)).min(1).max(8),
+  unconfirmedInformation: z.array(z.string().trim().min(1).max(400)).min(1).max(10),
+});
+
+export const ISSUE_REPORT_MODEL_JSON_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: [
+    'issueCategoryLabel',
+    'observedInformation',
+    'passengerImpact',
+    'description',
+    'suggestedCorrectiveAction',
+    'unconfirmedInformation',
+  ],
+  properties: {
+    issueCategoryLabel: { type: 'string' },
+    observedInformation: {
+      type: 'array',
+      items: { type: 'string' },
+      minItems: 1,
+      description: 'Only concrete physical facts visibly seen in the uploaded image.',
+    },
+    passengerImpact: {
+      type: 'string',
+      description: 'How the visible issue could affect commuters or step-free access.',
+    },
+    description: {
+      type: 'string',
+      description: 'Clear, factual summary for station staff combining visible facts and optional passenger note.',
+    },
+    suggestedCorrectiveAction: {
+      type: 'array',
+      items: { type: 'string' },
+      minItems: 1,
+      description: 'Constructive inspection or maintenance steps for station staff.',
+    },
+    unconfirmedInformation: {
+      type: 'array',
+      items: { type: 'string' },
+      minItems: 1,
+      description: 'Details not visible in the photo (cause, duration, alternate pathway availability, official ticket IDs).',
     },
   },
 } as const;

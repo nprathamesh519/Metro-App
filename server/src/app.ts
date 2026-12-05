@@ -8,6 +8,7 @@ import { apiNotFoundHandler, createErrorHandler } from './middleware/errorHandle
 import { safeRequestLogger } from './middleware/logger.js';
 import { createAiRouter } from './routes/ai.js';
 import { createApiRouter } from './routes/api.js';
+import { createReportsRouter } from './routes/reports.js';
 import { createTransitRouter } from './routes/transit.js';
 import { loadVerifiedSourceRefs } from './services/evidenceValidator.js';
 import { GoogleGeminiService, type GeminiService } from './services/geminiService.js';
@@ -25,7 +26,7 @@ export interface CreateAppOptions {
 export function createApp(options: CreateAppOptions): express.Express {
   const { env } = options;
   const rootDir = options.rootDir ?? process.cwd();
-  const serviceVersion = options.serviceVersion ?? '0.3.0';
+  const serviceVersion = options.serviceVersion ?? '0.5.0';
 
   const transitRepo = new TransitRepository(rootDir);
   const routeEngine = new RouteEngine(transitRepo);
@@ -53,6 +54,7 @@ export function createApp(options: CreateAppOptions): express.Express {
           styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
           fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
           imgSrc: ["'self'", 'data:', 'blob:'],
+          mediaSrc: ["'self'", 'data:', 'blob:'],
           connectSrc: ["'self'"],
         },
       },
@@ -87,8 +89,14 @@ export function createApp(options: CreateAppOptions): express.Express {
     },
   });
 
-  // Allow up to 6 MB JSON payloads specifically on /api/ai for compressed base64 images
-  app.use('/api/ai', aiApiLimiter, express.json({ limit: '6mb' }), createAiRouter(geminiService));
+  // Allow up to 8 MB JSON payloads specifically on /api/ai and /api/reports for compressed images & audio
+  app.use('/api/ai', aiApiLimiter, express.json({ limit: '8mb' }), createAiRouter(geminiService));
+  app.use(
+    '/api/reports',
+    aiApiLimiter,
+    express.json({ limit: '8mb' }),
+    createReportsRouter(geminiService, transitRepo),
+  );
 
   // Standard 100kb payload limit for health, capabilities, stations, and journey routes
   app.use(

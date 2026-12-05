@@ -1,4 +1,6 @@
 import type {
+  AccessibilityIssueCategoryId,
+  AssistanceNeedId,
   FeatureId,
   JourneyStage,
   PassengerProfileId,
@@ -162,6 +164,7 @@ export interface TranslationDictionary {
   };
   transit: {
     searchPlaceholder: string;
+    searchInputPlaceholder: string;
     noStationsMatch: string;
     interchangeBadge: string;
     nonOperationalBadge: string;
@@ -316,6 +319,123 @@ export interface TranslationDictionary {
     available: string;
     pending: string;
   };
+  audioPage: {
+    title: string;
+    subtitle: string;
+    privacyNote: string;
+    recordBtn: string;
+    stopRecordBtn: string;
+    uploadAudioBtn: string;
+    removeAudioBtn: string;
+    supportedFormatsHint: string;
+    previewLabel: string;
+    questionLabel: string;
+    questionPlaceholder: string;
+    analyzeBtn: string;
+    analyzingBtn: string;
+    micUnsupportedError: string;
+    micDeniedError: string;
+    micNotFoundError: string;
+    processingError: string;
+    noAudioError: string;
+    cancelledMessage: string;
+    clarityLabels: {
+      clear: string;
+      partially_unclear: string;
+      unclear: string;
+    };
+    heardLanguageLabel: string;
+    unclearWarningTitle: string;
+    transcriptTitle: string;
+    translationTitle: string;
+    nextActionTitle: string;
+    needsConfirmationTitle: string;
+  };
+  assistanceCardPage: {
+    title: string;
+    subtitle: string;
+    privacyNote: string;
+    selectNeedsTitle: string;
+    needs: Record<AssistanceNeedId, string>;
+    customNoteLabel: string;
+    customNotePlaceholder: string;
+    generateBtn: string;
+    generatingBtn: string;
+    emptySelectionError: string;
+    fullscreenBtn: string;
+    exitFullscreenBtn: string;
+    copyBtn: string;
+    copiedBtn: string;
+    readAloudBtn: string;
+    shareBtn: string;
+    downloadBtn: string;
+    printBtn: string;
+    cardBannerLabel: string;
+  };
+  issueReportPage: {
+    title: string;
+    subtitle: string;
+    draftOnlyNotice: string;
+    categoryLabel: string;
+    categories: Record<AccessibilityIssueCategoryId, string>;
+    stationLabel: string;
+    stationPlaceholder: string;
+    descriptionLabel: string;
+    descriptionPlaceholder: string;
+    generateBtn: string;
+    generatingBtn: string;
+    noImageError: string;
+    noStationError: string;
+    draftBadge: string;
+    observedTitle: string;
+    impactTitle: string;
+    summaryTitle: string;
+    correctiveActionTitle: string;
+    unconfirmedTitle: string;
+    reviewConfirmLabel: string;
+  };
+  offlineCard: {
+    title: string;
+    staleNoticeBadge: string;
+    savedAtLabel: string;
+    accessibilityLabel: string;
+    retryConnectionBtn: string;
+    emptyTitle: string;
+    emptyBody: string;
+    aiOfflineDisabledNote: string;
+    viewSavedJourneyCta: string;
+  };
+  lastMile: {
+    title: string;
+    honestyNote: string;
+    openGoogleMapsBtn: string;
+  };
+  voiceSearch: {
+    speakTripBtn: string;
+    stopListeningBtn: string;
+    speakOriginAria: string;
+    speakDestinationAria: string;
+    speakStationBtn: string;
+    listeningPrompt: string;
+    listeningSinglePrompt: string;
+    heardPrefix: string;
+    matchedTripMsg: string;
+    matchedStationMsg: string;
+    noMatchError: string;
+    micDeniedError: string;
+    unsupportedError: string;
+  };
+  cameraModal: {
+    title: string;
+    startingCamera: string;
+    captureBtn: string;
+    switchCameraBtn: string;
+    useFileFallbackBtn: string;
+    closeBtn: string;
+    permissionDeniedError: string;
+    noCameraError: string;
+    unsupportedError: string;
+  };
 }
 
 export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
@@ -334,7 +454,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
     },
     nav: {
       primarySection: 'Main Helper',
-      aiModulesSection: 'Coming Soon',
+      aiModulesSection: 'More Metro Tools',
       supportSection: 'Settings & Help',
       moreMenu: 'Menu',
       closeMenu: 'Close menu',
@@ -534,6 +654,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
     },
     transit: {
       searchPlaceholder: 'Type station name…',
+      searchInputPlaceholder: 'Search station (e.g. Vanaz, PCMC)…',
       noStationsMatch: 'No station found.',
       interchangeBadge: 'Change Train Here',
       nonOperationalBadge: 'Closed / Not Open Yet',
@@ -743,6 +864,138 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
       available: 'Ready',
       pending: 'Soon',
     },
+    audioPage: {
+      title: 'Listen to Audio Announcement',
+      subtitle: 'Record or upload a metro announcement to read it simply in your language.',
+      privacyNote: 'Recordings stop automatically after 45 seconds and are never stored permanently.',
+      recordBtn: 'Record Announcement',
+      stopRecordBtn: 'Stop Recording',
+      uploadAudioBtn: 'Upload Audio File',
+      removeAudioBtn: 'Remove Audio',
+      supportedFormatsHint: 'Supports WEBM, MP3, WAV, OGG, M4A, AAC, MP4 audio, or FLAC (max 4 MB).',
+      previewLabel: 'Recorded or uploaded audio preview',
+      questionLabel: 'Optional Question',
+      questionPlaceholder: 'Example: Which platform should I wait on?',
+      analyzeBtn: 'Understand Announcement',
+      analyzingBtn: 'Listening...',
+      micUnsupportedError: 'Microphone recording is unavailable in this browser. Please upload an audio file instead.',
+      micDeniedError: 'Microphone permission was denied. Allow mic access or upload an audio file instead.',
+      micNotFoundError: 'No microphone was found on this device. Please upload an audio file instead.',
+      processingError: 'Could not read that audio clip. Please try recording again.',
+      noAudioError: 'Record or upload an announcement audio clip first.',
+      cancelledMessage: 'Audio analysis was cancelled.',
+      clarityLabels: {
+        clear: 'Clear Audio',
+        partially_unclear: 'Partially Unclear — Confirm Details',
+        unclear: 'Unclear Audio — Staff Check Needed',
+      },
+      heardLanguageLabel: 'Heard Language',
+      unclearWarningTitle: 'Please Confirm With Station Staff',
+      transcriptTitle: 'What Was Heard',
+      translationTitle: 'Meaning In Your Language',
+      nextActionTitle: 'What To Do Next',
+      needsConfirmationTitle: 'Unclear or Unconfirmed Details',
+    },
+    assistanceCardPage: {
+      title: 'Show Staff Help Card',
+      subtitle: 'Create a large, easy-to-read card in English, Marathi, and Hindi to show station staff.',
+      privacyNote: 'Only the help options you choose are written on your card. Nothing extra is added.',
+      selectNeedsTitle: 'Tap what help you need:',
+      needs: {
+        finding_lift: 'Finding a lift (elevator)',
+        avoid_stairs: 'Avoiding stairs',
+        finding_platform: 'Finding my metro platform',
+        ticket_instructions: 'Understanding ticket or gate steps',
+        finding_staff: 'Finding station staff for help',
+        accessible_navigation: 'Need step-free accessible way',
+        language_barrier: 'Need help understanding Marathi / Hindi / English',
+      },
+      customNoteLabel: 'Extra Note (Optional)',
+      customNotePlaceholder: 'Example: Going to Pune Railway Station platform',
+      generateBtn: 'Make Help Card',
+      generatingBtn: 'Making Card...',
+      emptySelectionError: 'Please choose at least one help option or write a short note.',
+      fullscreenBtn: 'Big Full Screen',
+      exitFullscreenBtn: 'Close Full Screen',
+      copyBtn: 'Copy Text',
+      copiedBtn: 'Copied!',
+      readAloudBtn: 'Read Aloud',
+      shareBtn: 'Share',
+      downloadBtn: 'Save Text',
+      printBtn: 'Print Card',
+      cardBannerLabel: 'Passenger Help Card',
+    },
+    issueReportPage: {
+      title: 'Report Station Problem',
+      subtitle: 'Take a photo of a blocked lift, ramp, or broken sign to prepare a draft report.',
+      draftOnlyNotice: 'Draft stays on your device for review. MetroMitra never auto-submits or invents official ticket numbers.',
+      categoryLabel: 'What problem did you see?',
+      categories: {
+        obstructed_passage: 'Blocked Walking Path',
+        damaged_signage: 'Damaged or Missing Sign',
+        accessibility_barrier: 'Accessibility Barrier',
+        blocked_ramp: 'Blocked Wheelchair Ramp',
+        unclear_passenger_info: 'Confusing Passenger Notice',
+        other_infrastructure: 'Other Station Problem',
+      },
+      stationLabel: 'Confirm Station Name',
+      stationPlaceholder: 'Select station',
+      descriptionLabel: 'Short Note (Optional)',
+      descriptionPlaceholder: 'Example: Construction barrier blocking ramp near Gate 2',
+      generateBtn: 'Prepare Draft Report',
+      generatingBtn: 'Preparing Draft...',
+      noImageError: 'Please capture or upload a photo of the problem first.',
+      noStationError: 'Please select and confirm the station name first.',
+      draftBadge: 'Review Draft — Not Auto-Submitted',
+      observedTitle: 'Seen In Photo',
+      impactTitle: 'How It Affects Passengers',
+      summaryTitle: 'Draft Summary',
+      correctiveActionTitle: 'Suggested Inspection / Fix',
+      unconfirmedTitle: 'Details Not Shown / Unconfirmed',
+      reviewConfirmLabel: 'I have checked this draft and confirmed the station and visible details before copying or sharing.',
+    },
+    offlineCard: {
+      title: 'Saved Offline Trip',
+      staleNoticeBadge: 'Previously Saved Info',
+      savedAtLabel: 'Saved on',
+      accessibilityLabel: 'Saved Accessibility Notes',
+      retryConnectionBtn: 'Retry Connection',
+      emptyTitle: 'You are Offline',
+      emptyBody: 'No saved route found yet. Plan a metro route when online to save it for offline viewing.',
+      aiOfflineDisabledNote: 'Live Gemini AI cannot work offline. Previously saved routes remain visible.',
+      viewSavedJourneyCta: 'Open Saved Offline Trip',
+    },
+    lastMile: {
+      title: 'Directions Near Destination',
+      honestyNote: 'Opens destination station on Google Maps. Local bus fares and walking times are not stored here.',
+      openGoogleMapsBtn: 'Open in Google Maps',
+    },
+    voiceSearch: {
+      speakTripBtn: 'Speak & Search',
+      stopListeningBtn: 'Listening... Tap to Stop',
+      speakOriginAria: 'Speak starting station',
+      speakDestinationAria: 'Speak destination station',
+      speakStationBtn: 'Speak',
+      listeningPrompt: 'Speak both stations, e.g. "Vanaz to Swargate" or "PCMC to District Court"...',
+      listeningSinglePrompt: 'Speak the station name clearly now...',
+      heardPrefix: 'Heard',
+      matchedTripMsg: 'Matched route',
+      matchedStationMsg: 'Selected station',
+      noMatchError: 'Could not match a Pune Metro station from what was heard. Please speak again or select from the list.',
+      micDeniedError: 'Microphone permission denied. Allow mic access in browser settings or pick from the list.',
+      unsupportedError: 'Instant voice search is unavailable in this browser. Try Chrome, Edge, or select from the list.',
+    },
+    cameraModal: {
+      title: 'Camera Photo',
+      startingCamera: 'Starting camera...',
+      captureBtn: 'Click Photo',
+      switchCameraBtn: 'Flip Camera',
+      useFileFallbackBtn: 'Pick Photo File Instead',
+      closeBtn: 'Close',
+      permissionDeniedError: 'Camera permission was denied. Allow camera access or pick a photo file instead.',
+      noCameraError: 'No camera was detected on this device. Please pick a photo file instead.',
+      unsupportedError: 'Live camera preview is unavailable in this browser. Pick a photo file instead.',
+    },
   },
 
   mr: {
@@ -760,7 +1013,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
     },
     nav: {
       primarySection: 'मुख्य मदत',
-      aiModulesSection: 'लवकरच येत आहे',
+      aiModulesSection: 'अधिक मेट्रो साधने',
       supportSection: 'सेटिंग्ज व माहिती',
       moreMenu: 'मेनू',
       closeMenu: 'मेनू बंद करा',
@@ -960,6 +1213,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
     },
     transit: {
       searchPlaceholder: 'नाव टाइप करून शोधा…',
+      searchInputPlaceholder: 'स्थानक शोधा (उदा. वनाझ, स्वारगेट)…',
       noStationsMatch: 'कोणतेही स्थानक सापडले नाही.',
       interchangeBadge: 'येथे गाडी बदला',
       nonOperationalBadge: 'सध्या बंद आहे',
@@ -1169,6 +1423,138 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
       available: 'तयार',
       pending: 'लवकरच',
     },
+    audioPage: {
+      title: 'मेट्रो घोषणा ऐका आणि समजून घ्या',
+      subtitle: 'स्टेशनवरील घोषणा रेकॉर्ड करा किंवा ऑडिओ निवडा आणि तुमच्या भाषेत अर्थ पहा.',
+      privacyNote: 'रेकॉर्डिंग ४५ सेकंदांत आपोआप थांबते आणि कायमचे जतन केले जात नाही.',
+      recordBtn: 'घोषणा रेकॉर्ड करा',
+      stopRecordBtn: 'रेकॉर्डिंग थांबवा',
+      uploadAudioBtn: 'ऑडिओ फाइल निवडा',
+      removeAudioBtn: 'ऑडिओ काढा',
+      supportedFormatsHint: 'WEBM, MP3, WAV, OGG, M4A, AAC, MP4 किंवा FLAC (कमाल 4 MB).',
+      previewLabel: 'निवडलेला किंवा रेकॉर्ड केलेला ऑडिओ',
+      questionLabel: 'प्रश्न (ऐच्छिक)',
+      questionPlaceholder: 'उदा. कोणत्या प्लॅटफॉर्मवर थांबावे?',
+      analyzeBtn: 'घोषणा समजून घ्या',
+      analyzingBtn: 'ऐकत आहे...',
+      micUnsupportedError: 'या ब्राउझरमध्ये मायक्रोफोन रेकॉर्डिंग उपलब्ध नाही. कृपया ऑडिओ फाइल निवडा.',
+      micDeniedError: 'मायक्रोफोन परवानगी नाकारली आहे. परवानगी द्या किंवा ऑडिओ फाइल अपलोड करा.',
+      micNotFoundError: 'मायक्रोफोन सापडला नाही. कृपया ऑडिओ फाइल निवडा.',
+      processingError: 'हा ऑडिओ वाचता आला नाही. कृपया पुन्हा प्रयत्न करा.',
+      noAudioError: 'कृपया आधी घोषणा रेकॉर्ड करा किंवा ऑडिओ फाइल निवडा.',
+      cancelledMessage: 'ऑडिओ तपासणी रद्द केली आहे.',
+      clarityLabels: {
+        clear: 'स्पष्ट आवाज',
+        partially_unclear: 'अर्धवट अस्पष्ट — खात्री करा',
+        unclear: 'अस्पष्ट आवाज — कर्मचाऱ्यांना विचारा',
+      },
+      heardLanguageLabel: 'ऐकलेली भाषा',
+      unclearWarningTitle: 'कृपया स्टेशन कर्मचाऱ्यांकडून खात्री करा',
+      transcriptTitle: 'काय ऐकू आले',
+      translationTitle: 'तुमच्या भाषेत अर्थ',
+      nextActionTitle: 'पुढे काय करावे',
+      needsConfirmationTitle: 'अस्पष्ट किंवा खात्री न झालेली माहिती',
+    },
+    assistanceCardPage: {
+      title: 'कर्मचाऱ्यांना दाखवायचे मदत कार्ड',
+      subtitle: 'मेट्रो कर्मचाऱ्यांना दाखवण्यासाठी मराठी, हिंदी आणि इंग्रजीमध्ये मोठे कार्ड तयार करा.',
+      privacyNote: 'तुम्ही निवडलेले मुद्देच कार्डवर लिहिले जातात. कोणतीही अतिरिक्त माहिती जोडली जात नाही.',
+      selectNeedsTitle: 'तुम्हाला कोणती मदत हवी आहे ते निवडा:',
+      needs: {
+        finding_lift: 'लिफ्ट (एलिव्हेटर) शोधायची आहे',
+        avoid_stairs: 'पायऱ्या टाळायच्या आहेत',
+        finding_platform: 'योग्य प्लॅटफॉर्म शोधायचा आहे',
+        ticket_instructions: 'तिकीट किंवा गेटची माहिती समजून घ्यायची आहे',
+        finding_staff: 'मदतीसाठी कर्मचारी शोधायचे आहेत',
+        accessible_navigation: 'अडथळ्यांशिवाय सोपा रस्ता हवा आहे',
+        language_barrier: 'मराठी / हिंदी / इंग्रजी भाषेची मदत हवी आहे',
+      },
+      customNoteLabel: 'अधिक माहिती (ऐच्छिक)',
+      customNotePlaceholder: 'उदा. पुणे रेल्वे स्टेशन प्लॅटफॉर्मकडे जायचे आहे',
+      generateBtn: 'मदत कार्ड तयार करा',
+      generatingBtn: 'कार्ड तयार होत आहे...',
+      emptySelectionError: 'कृपया किमान एक मदत पर्याय निवडा किंवा थोडक्यात लिहा.',
+      fullscreenBtn: 'पूर्ण स्क्रीनवर पहा',
+      exitFullscreenBtn: 'पूर्ण स्क्रीन बंद करा',
+      copyBtn: 'मजकूर कॉपी करा',
+      copiedBtn: 'कॉपी झाले!',
+      readAloudBtn: 'मोठ्याने वाचा',
+      shareBtn: 'शेअर करा',
+      downloadBtn: 'टेक्स्ट सेव्ह करा',
+      printBtn: 'प्रिंट करा',
+      cardBannerLabel: 'प्रवासी मदत कार्ड',
+    },
+    issueReportPage: {
+      title: 'स्टेशनवरील अडचण नोंदवा',
+      subtitle: 'अडलेला रस्ता, तुटलेला फलक किंवा बंद रॅम्पचा फोटो काढून मसुदा तयार करा.',
+      draftOnlyNotice: 'हा मसुदा फक्त तुमच्या पाहण्यासाठी आहे. अधिकृत तक्रार क्रमांक आपोआप तयार केला जात नाही.',
+      categoryLabel: 'कोणती अडचण दिसली?',
+      categories: {
+        obstructed_passage: 'रस्त्यात अडथळा',
+        damaged_signage: 'तुटलेला किंवा नसलेला फलक',
+        accessibility_barrier: 'प्रवासात अडथळा',
+        blocked_ramp: 'रॅम्प बंद आहे',
+        unclear_passenger_info: 'गोंधळणारी सूचना',
+        other_infrastructure: 'इतर स्टेशन समस्या',
+      },
+      stationLabel: 'स्थानक निश्चित करा',
+      stationPlaceholder: 'स्थानक निवडा',
+      descriptionLabel: 'थोडक्यात माहिती (ऐच्छिक)',
+      descriptionPlaceholder: 'उदा. गेट २ जवळ रॅम्पसमोर सामान ठेवले आहे',
+      generateBtn: 'तक्रार मसुदा तयार करा',
+      generatingBtn: 'मसुदा तयार होत आहे...',
+      noImageError: 'कृपया आधी फोटो काढा किंवा अपलोड करा.',
+      noStationError: 'कृपया आधी स्थानक निवडा.',
+      draftBadge: 'मसुदा — आपोआप पाठवला जाणार नाही',
+      observedTitle: 'फोटोत दिसलेले',
+      impactTitle: 'प्रवाशांवर होणारा परिणाम',
+      summaryTitle: 'मसुदा सारांश',
+      correctiveActionTitle: 'सुचवलेली तपासणी / उपाय',
+      unconfirmedTitle: 'न दिसलेली / खात्री नसलेली माहिती',
+      reviewConfirmLabel: 'कॉपी किंवा शेअर करण्यापूर्वी मी हा मसुदा, स्थानक आणि फोटोतील माहिती तपासली आहे.',
+    },
+    offlineCard: {
+      title: 'ऑफलाइन सेव्ह केलेला प्रवास',
+      staleNoticeBadge: 'पूर्वी सेव्ह केलेली माहिती',
+      savedAtLabel: 'सेव्ह वेळ',
+      accessibilityLabel: 'सेव्ह केलेल्या सुविधा टिपा',
+      retryConnectionBtn: 'पुन्हा कनेक्ट करा',
+      emptyTitle: 'इंटरनेट बंद आहे',
+      emptyBody: 'अजून कोणताही प्रवास सेव्ह केलेला नाही. इंटरनेट असताना मार्ग शोधल्यास तो ऑफलाइन दिसेल.',
+      aiOfflineDisabledNote: 'इंटरनेटशिवाय Gemini AI वापरता येत नाही. पूर्वी सेव्ह केलेला मार्ग उपलब्ध आहे.',
+      viewSavedJourneyCta: 'सेव्ह केलेला ऑफलाइन प्रवास पहा',
+    },
+    lastMile: {
+      title: 'उतरल्यानंतर पुढील रस्ता',
+      honestyNote: 'उतरण्याचे स्थानक Google Maps मध्ये उघडेल. बस किंवा चालण्याचे भाडे/वेळ येथे साठवलेले नाहीत.',
+      openGoogleMapsBtn: 'Google Maps मध्ये उघडा',
+    },
+    voiceSearch: {
+      speakTripBtn: 'बोलून शोधा',
+      stopListeningBtn: 'ऐकत आहे... थांबवा',
+      speakOriginAria: 'सुरुवातीचे स्थानक बोला',
+      speakDestinationAria: 'शेवटचे स्थानक बोला',
+      speakStationBtn: 'बोला',
+      listeningPrompt: 'दोन्ही स्थानके बोला, उदा. "वनाझ ते स्वारगेट" किंवा "पिंपरी ते शिवाजीनगर"...',
+      listeningSinglePrompt: 'स्थानकाचे नाव स्पष्ट बोला...',
+      heardPrefix: 'ऐकले',
+      matchedTripMsg: 'सापडलेला प्रवास',
+      matchedStationMsg: 'निवडलेले स्थानक',
+      noMatchError: 'बोललेल्यातून पुणे मेट्रो स्थानक ओळखता आले नाही. कृपया पुन्हा बोला किंवा यादीतून निवडा.',
+      micDeniedError: 'मायक्रोफोन परवानगी नाकारली आहे. ब्राउझर सेटिंग्जमध्ये परवानगी द्या किंवा यादीतून निवडा.',
+      unsupportedError: 'या ब्राउझरमध्ये व्हॉइस सर्च उपलब्ध नाही. कृपया Chrome, Edge वापरा किंवा यादीतून निवडा.',
+    },
+    cameraModal: {
+      title: 'कॅमेरा फोटो',
+      startingCamera: 'कॅमेरा सुरू होत आहे...',
+      captureBtn: 'फोटो काढा',
+      switchCameraBtn: 'कॅमेरा बदला',
+      useFileFallbackBtn: 'फोनमधून फोटो निवडा',
+      closeBtn: 'बंद करा',
+      permissionDeniedError: 'कॅमेरा परवानगी नाकारली आहे. कृपया परवानगी द्या किंवा फोनमधून फोटो निवडा.',
+      noCameraError: 'या डिव्हाइसवर कॅमेरा सापडला नाही. कृपया फोनमधून फोटो निवडा.',
+      unsupportedError: 'या ब्राउझरमध्ये थेट कॅमेरा उपलब्ध नाही. कृपया फोनमधून फोटो निवडा.',
+    },
   },
 
   hi: {
@@ -1186,7 +1572,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
     },
     nav: {
       primarySection: 'मुख्य मदद',
-      aiModulesSection: 'जल्द आ रहा है',
+      aiModulesSection: 'और मेट्रो सुविधाएं',
       supportSection: 'सेटिंग्स और जानकारी',
       moreMenu: 'मेनू',
       closeMenu: 'मेनू बंद करें',
@@ -1386,6 +1772,7 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
     },
     transit: {
       searchPlaceholder: 'नाम लिखकर खोजें…',
+      searchInputPlaceholder: 'स्टेशन खोजें (जैसे: वनाज़, स्वारगेट)…',
       noStationsMatch: 'कोई स्टेशन नहीं मिला।',
       interchangeBadge: 'यहाँ ट्रेन बदलें',
       nonOperationalBadge: 'अभी बंद है',
@@ -1594,6 +1981,138 @@ export const TRANSLATIONS: Record<SupportedLanguage, TranslationDictionary> = {
       notRequired: 'ज़रूरी नहीं',
       available: 'तैयार',
       pending: 'जल्द',
+    },
+    audioPage: {
+      title: 'मेट्रो घोषणा सुनें और समझें',
+      subtitle: 'स्टेशन की घोषणा रिकॉर्ड करें या ऑडियो चुनें और अपनी भाषा में अर्थ पढ़ें।',
+      privacyNote: 'रिकॉर्डिंग 45 सेकंड में अपने आप रुक जाती है और कभी स्थायी रूप से सहेजी नहीं जाती।',
+      recordBtn: 'घोषणा रिकॉर्ड करें',
+      stopRecordBtn: 'रिकॉर्डिंग रोकें',
+      uploadAudioBtn: 'ऑडियो फ़ाइल चुनें',
+      removeAudioBtn: 'ऑडियो हटाएं',
+      supportedFormatsHint: 'WEBM, MP3, WAV, OGG, M4A, AAC, MP4 या FLAC (अधिकतम 4 MB).',
+      previewLabel: 'चुना या रिकॉर्ड किया गया ऑडियो',
+      questionLabel: 'सवाल (वैकल्पिक)',
+      questionPlaceholder: 'जैसे: मुझे किस प्लेटफॉर्म पर इंतज़ार करना है?',
+      analyzeBtn: 'घोषणा समझें',
+      analyzingBtn: 'सुन रहे हैं...',
+      micUnsupportedError: 'इस ब्राउज़र में माइक रिकॉर्डिंग उपलब्ध नहीं है। कृपया ऑडियो फ़ाइल अपलोड करें।',
+      micDeniedError: 'माइक की अनुमति नहीं मिली। अनुमति दें या ऑडियो फ़ाइल अपलोड करें।',
+      micNotFoundError: 'इस डिवाइस पर माइक नहीं मिला। कृपया ऑडियो फ़ाइल चुनें।',
+      processingError: 'ऑडियो पढ़ा नहीं जा सका। कृपया दोबारा प्रयास करें।',
+      noAudioError: 'कृपया पहले घोषणा रिकॉर्ड करें या ऑडियो फ़ाइल चुनें।',
+      cancelledMessage: 'ऑडियो जांच रद्द कर दी गई।',
+      clarityLabels: {
+        clear: 'साफ़ आवाज़',
+        partially_unclear: 'कुछ हिस्सा अस्पष्ट — पुष्टि करें',
+        unclear: 'अस्पष्ट आवाज़ — स्टाफ से पूछें',
+      },
+      heardLanguageLabel: 'सुनी गई भाषा',
+      unclearWarningTitle: 'कृपया स्टेशन स्टाफ से पुष्टि करें',
+      transcriptTitle: 'क्या सुनाई दिया',
+      translationTitle: 'आपकी भाषा में मतलब',
+      nextActionTitle: 'आगे क्या करें',
+      needsConfirmationTitle: 'अस्पष्ट या अपुष्ट विवरण',
+    },
+    assistanceCardPage: {
+      title: 'स्टाफ को दिखाने का मदद कार्ड',
+      subtitle: 'मेट्रो स्टाफ को दिखाने के लिए हिन्दी, मराठी और अंग्रेज़ी में बड़ा कार्ड बनाएं।',
+      privacyNote: 'सिर्फ़ आपके चुने गए बिंदु कार्ड पर दिखते हैं। कोई अतिरिक्त जानकारी नहीं जोड़ी जाती।',
+      selectNeedsTitle: 'चुनें कि आपको क्या मदद चाहिए:',
+      needs: {
+        finding_lift: 'लिफ़्ट ढूंढनी है',
+        avoid_stairs: 'सीढ़ियों से बचना है',
+        finding_platform: 'सही प्लेटफॉर्म ढूंढना है',
+        ticket_instructions: 'टिकट या गेट की जानकारी समझनी है',
+        finding_staff: 'मदद के लिए स्टेशन स्टाफ ढूंढना है',
+        accessible_navigation: 'बिना बाधा वाला आसान रास्ता चाहिए',
+        language_barrier: 'हिन्दी / मराठी / अंग्रेज़ी समझने में मदद चाहिए',
+      },
+      customNoteLabel: 'अतिरिक्त संदेश (वैकल्पिक)',
+      customNotePlaceholder: 'जैसे: पुणे रेलवे स्टेशन प्लेटफॉर्म जाना है',
+      generateBtn: 'मदद कार्ड बनाएं',
+      generatingBtn: 'कार्ड बन रहा है...',
+      emptySelectionError: 'कम से कम एक मदद विकल्प चुनें या छोटा नोट लिखें।',
+      fullscreenBtn: 'बड़ी फुल स्क्रीन',
+      exitFullscreenBtn: 'फुल स्क्रीन बंद करें',
+      copyBtn: 'कॉपी करें',
+      copiedBtn: 'कॉपी हो गया!',
+      readAloudBtn: 'बोलकर सुनें',
+      shareBtn: 'शेयर करें',
+      downloadBtn: 'टेक्स्ट सेव करें',
+      printBtn: 'प्रिंट करें',
+      cardBannerLabel: 'यात्री मदद कार्ड',
+    },
+    issueReportPage: {
+      title: 'स्टेशन समस्या ड्राफ़्ट',
+      subtitle: 'रुके रास्ते, टूटे बोर्ड या बंद रैंप की फ़ोटो लेकर समीक्षा ड्राफ़्ट तैयार करें।',
+      draftOnlyNotice: 'यह केवल आपके देखने के लिए ड्राफ़्ट है। यह अपने आप जमा नहीं होता और कोई नकली नंबर नहीं बनाता।',
+      categoryLabel: 'आपने क्या समस्या देखी?',
+      categories: {
+        obstructed_passage: 'रास्ता रुका हुआ है',
+        damaged_signage: 'बोर्ड टूटा या गायब है',
+        accessibility_barrier: 'आने-जाने में बाधा',
+        blocked_ramp: 'रैंप बंद है',
+        unclear_passenger_info: 'भ्रामक सूचना',
+        other_infrastructure: 'अन्य स्टेशन समस्या',
+      },
+      stationLabel: 'स्टेशन की पुष्टि करें',
+      stationPlaceholder: 'स्टेशन चुनें',
+      descriptionLabel: 'संक्षिप्त नोट (वैकल्पिक)',
+      descriptionPlaceholder: 'जैसे: गेट 2 के पास रैंप पर सामान रखा है',
+      generateBtn: 'ड्राफ़्ट रिपोर्ट बनाएं',
+      generatingBtn: 'ड्राफ़्ट बन रहा है...',
+      noImageError: 'कृपया पहले फ़ोटो लें या अपलोड करें।',
+      noStationError: 'कृपया पहले स्टेशन चुनें।',
+      draftBadge: 'समीक्षा ड्राफ़्ट — अपने आप जमा नहीं होगा',
+      observedTitle: 'फ़ोटो में क्या दिखा',
+      impactTitle: 'यात्रियों पर असर',
+      summaryTitle: 'ड्राफ़्ट सारांश',
+      correctiveActionTitle: 'सुझाई गई जांच / सुधार',
+      unconfirmedTitle: 'जो फ़ोटो में नहीं दिखा / अपुष्ट',
+      reviewConfirmLabel: 'कॉपी या शेयर करने से पहले मैंने यह ड्राफ़्ट, स्टेशन और फ़ोटो का विवरण जांच लिया है।',
+    },
+    offlineCard: {
+      title: 'ऑफ़लाइन सहेजी गई यात्रा',
+      staleNoticeBadge: 'पहले सहेजी गई जानकारी',
+      savedAtLabel: 'सहेजा गया समय',
+      accessibilityLabel: 'सहेजी गई सुविधा जानकारी',
+      retryConnectionBtn: 'कनेक्शन जांचें',
+      emptyTitle: 'इंटरनेट बंद है',
+      emptyBody: 'अभी कोई यात्रा सहेजी नहीं गई है। ऑनलाइन होने पर मार्ग खोजने से वह ऑफ़लाइन भी दिखेगा।',
+      aiOfflineDisabledNote: 'बिना इंटरनेट Gemini AI नहीं चल सकता। पहले सहेजा गया मार्ग उपलब्ध है।',
+      viewSavedJourneyCta: 'सहेजी गई ऑफ़लाइन यात्रा देखें',
+    },
+    lastMile: {
+      title: 'उतरने के बाद आगे का रास्ता',
+      honestyNote: 'उतरने वाला स्टेशन Google Maps में खुलेगा। बस या पैदल का किराया/समय यहां सहेजा नहीं गया है।',
+      openGoogleMapsBtn: 'Google Maps में खोलें',
+    },
+    voiceSearch: {
+      speakTripBtn: 'बोलकर खोजें',
+      stopListeningBtn: 'सुन रहे हैं... रोकें',
+      speakOriginAria: 'शुरुआती स्टेशन बोलें',
+      speakDestinationAria: 'मंज़िल स्टेशन बोलें',
+      speakStationBtn: 'बोलें',
+      listeningPrompt: 'दोनों स्टेशन बोलें, जैसे "वनाज़ से स्वारगेट" या "पीसीएमसी से शिवाजीनगर"...',
+      listeningSinglePrompt: 'स्टेशन का नाम साफ़ बोलें...',
+      heardPrefix: 'सुना गया',
+      matchedTripMsg: 'मिला हुआ मार्ग',
+      matchedStationMsg: 'चुना गया स्टेशन',
+      noMatchError: 'बोले गए शब्दों से पुणे मेट्रो स्टेशन नहीं पहचाना गया। कृपया दोबारा बोलें या सूची से चुनें।',
+      micDeniedError: 'माइक की अनुमति नहीं मिली। ब्राउज़र सेटिंग्स में अनुमति दें या सूची से चुनें।',
+      unsupportedError: 'इस ब्राउज़र में वॉइस सर्च उपलब्ध नहीं है। कृपया Chrome, Edge का उपयोग करें या सूची से चुनें।',
+    },
+    cameraModal: {
+      title: 'कैमरा फ़ोटो',
+      startingCamera: 'कैमरा शुरू हो रहा है...',
+      captureBtn: 'फ़ोटो खींचें',
+      switchCameraBtn: 'कैमरा बदलें',
+      useFileFallbackBtn: 'फ़ोन से फ़ोटो चुनें',
+      closeBtn: 'बंद करें',
+      permissionDeniedError: 'कैमरा अनुमति नहीं मिली। कृपया अनुमति दें या फ़ोन से फ़ोटो चुनें।',
+      noCameraError: 'इस डिवाइस पर कैमरा नहीं मिला। कृपया फ़ोन से फ़ोटो चुनें।',
+      unsupportedError: 'इस ब्राउज़र में लाइव कैमरा उपलब्ध नहीं है। कृपया फ़ोन से फ़ोटो चुनें।',
     },
   },
 };

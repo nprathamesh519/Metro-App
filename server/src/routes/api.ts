@@ -32,7 +32,7 @@ export function createApiRouter(deps: ApiRouterDeps): Router {
     const payload: CapabilitiesResponse = {
       service: 'metromitra-api',
       version: deps.serviceVersion,
-      phase: 'phase-3',
+      phase: 'phase-5',
       gemini: deps.geminiService.getStatus(),
       storage: {
         clientPersistence: 'localStorage',

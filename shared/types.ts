@@ -233,6 +233,95 @@ export interface AiApiResponse {
   };
 }
 
+export type AssistanceNeedId =
+  | 'finding_lift'
+  | 'avoid_stairs'
+  | 'finding_platform'
+  | 'ticket_instructions'
+  | 'finding_staff'
+  | 'accessible_navigation'
+  | 'language_barrier';
+
+export type AccessibilityIssueCategoryId =
+  | 'obstructed_passage'
+  | 'damaged_signage'
+  | 'accessibility_barrier'
+  | 'blocked_ramp'
+  | 'unclear_passenger_info'
+  | 'other_infrastructure';
+
+export interface AnnouncementGuidance {
+  language: SupportedLanguage;
+  clarity: 'clear' | 'partially_unclear' | 'unclear';
+  heardAudioLanguage: string;
+  transcriptOrSummary: string;
+  translatedSummary: string;
+  recommendedNextAction: string[];
+  mentionedStationsOrPlatforms: string[];
+  unclearOrUnconfirmedDetails: string[];
+  clarificationPrompt: string | null;
+  requiresStaffConfirmation: boolean;
+  evidence: EvidenceItem[];
+}
+
+export interface AnnouncementAiResponse {
+  announcement: AnnouncementGuidance;
+  meta: {
+    requestId: string;
+    model: string;
+    provider: 'gemini-api' | 'vertex-ai';
+    latencyMs: number;
+    usage?: AiUsageMetadata;
+    downgradedVerifiedClaims: number;
+  };
+}
+
+export interface SmartAssistanceCardContent {
+  titleEn: string;
+  titleMr: string;
+  titleHi: string;
+  messageEn: string;
+  messageMr: string;
+  messageHi: string;
+  stationContextLabel: string | null;
+  disclaimerNote: string;
+}
+
+export interface SmartAssistanceCardResponse {
+  card: SmartAssistanceCardContent;
+  meta: {
+    requestId: string;
+    model: string;
+    provider: 'gemini-api' | 'vertex-ai';
+    latencyMs: number;
+    usage?: AiUsageMetadata;
+  };
+}
+
+export interface AccessibilityIssueReport {
+  issueCategory: AccessibilityIssueCategoryId;
+  issueCategoryLabel: string;
+  confirmedStation: string;
+  observedInformation: string[];
+  passengerImpact: string;
+  description: string;
+  suggestedCorrectiveAction: string[];
+  unconfirmedInformation: string[];
+  timestamp: string;
+  requiresPassengerReview: true;
+}
+
+export interface IssueReportResponse {
+  report: AccessibilityIssueReport;
+  meta: {
+    requestId: string;
+    model: string;
+    provider: 'gemini-api' | 'vertex-ai';
+    latencyMs: number;
+    usage?: AiUsageMetadata;
+  };
+}
+
 export interface JourneyPlanResponse {
   route: DeterministicRouteResult;
 }
@@ -266,7 +355,7 @@ export interface FeatureCapability {
   route: string;
   implemented: boolean;
   status: 'ready' | 'upcoming';
-  phase: 'phase-1' | 'phase-2' | 'phase-3' | 'phase-4';
+  phase: 'phase-1' | 'phase-2' | 'phase-3' | 'phase-4' | 'phase-5';
   requiresGemini: boolean;
   requiresTransitData: boolean;
 }
@@ -283,7 +372,7 @@ export interface HealthResponse {
 export interface CapabilitiesResponse {
   service: string;
   version: string;
-  phase: 'phase-3';
+  phase: 'phase-5';
   gemini: {
     configured: boolean;
     authMode: 'gemini-api' | 'vertex-ai' | 'none';

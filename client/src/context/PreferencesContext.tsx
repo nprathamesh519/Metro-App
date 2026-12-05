@@ -19,6 +19,12 @@ import { TRANSLATIONS, type TranslationDictionary } from '@/i18n/translations';
 
 const PREFERENCES_STORAGE_KEY = 'metromitra.preferences.v1';
 const JOURNEY_DRAFT_STORAGE_KEY = 'metromitra.journeyDraft.v1';
+const OFFLINE_JOURNEY_STORAGE_KEY = 'metromitra.offlineJourney.v1';
+
+export interface OfflineJourneyRecord {
+  route: DeterministicRouteResult;
+  savedAt: string;
+}
 
 export type AccessibilityFlagKey =
   | 'avoidStairs'
@@ -104,6 +110,33 @@ function loadJourneyDraftFromStorage(): DraftJourneyContext | null {
   }
 }
 
+function loadOfflineJourneyFromStorage(): OfflineJourneyRecord | null {
+  if (typeof window === 'undefined') {
+    return null;
+  }
+  try {
+    const raw = window.localStorage.getItem(OFFLINE_JOURNEY_STORAGE_KEY);
+    if (!raw) {
+      return null;
+    }
+    const parsed = JSON.parse(raw) as Partial<OfflineJourneyRecord>;
+    if (
+      !parsed.route ||
+      typeof parsed.route.origin?.name !== 'string' ||
+      typeof parsed.route.destination?.name !== 'string' ||
+      typeof parsed.savedAt !== 'string'
+    ) {
+      return null;
+    }
+    return {
+      route: parsed.route,
+      savedAt: parsed.savedAt,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export function formatRouteSummary(route: DeterministicRouteResult | null | undefined): string | undefined {
   if (!route) {
     return undefined;
@@ -126,11 +159,13 @@ interface PreferencesContextValue {
   t: TranslationDictionary;
   announcement: string;
   journeyDraft: DraftJourneyContext | null;
+  offlineJourney: OfflineJourneyRecord | null;
   setLanguage: (language: SupportedLanguage) => void;
   selectProfile: (profile: PassengerProfileId, applySuggestedDefaults: boolean) => void;
   toggleFlag: (flag: AccessibilityFlagKey) => void;
   resetPreferences: () => void;
   saveJourneyDraft: (origin: string, destination: string, originId?: string, destinationId?: string) => void;
+  saveSuccessfulJourneyPlan: (route: DeterministicRouteResult) => void;
   startJourney: (route: DeterministicRouteResult) => void;
   updateCurrentStation: (stationId: string, stationName: string, stage?: JourneyStage) => void;
   clearJourneyDraft: () => void;
@@ -147,6 +182,9 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
   const [preferences, setPreferences] = useState<PassengerPreferences>(loadPreferencesFromStorage);
   const [journeyDraft, setJourneyDraft] = useState<DraftJourneyContext | null>(
     loadJourneyDraftFromStorage,
+  );
+  const [offlineJourney, setOfflineJourney] = useState<OfflineJourneyRecord | null>(
+    loadOfflineJourneyFromStorage,
   );
   const [announcement, setAnnouncement] = useState('');
 
@@ -260,8 +298,25 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
     [journeyDraft, persistJourney, preferences.language],
   );
 
+  const saveSuccessfulJourneyPlan = useCallback((route: DeterministicRouteResult) => {
+    if (!route.reachable) {
+      return;
+    }
+    const record: OfflineJourneyRecord = {
+      route,
+      savedAt: new Date().toISOString(),
+    };
+    setOfflineJourney(record);
+    try {
+      window.localStorage.setItem(OFFLINE_JOURNEY_STORAGE_KEY, JSON.stringify(record));
+    } catch {
+      // Ignore storage errors gracefully
+    }
+  }, []);
+
   const startJourney = useCallback(
     (route: DeterministicRouteResult) => {
+      saveSuccessfulJourneyPlan(route);
       const nextDraft: DraftJourneyContext = {
         originId: route.origin.stationId,
         origin: route.origin.name,
@@ -275,7 +330,7 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
       };
       persistJourney(nextDraft, TRANSLATIONS[preferences.language].journeyPlannerPage.journeyStartedBanner);
     },
-    [persistJourney, preferences.language],
+    [persistJourney, preferences.language, saveSuccessfulJourneyPlan],
   );
 
   const updateCurrentStation = useCallback(
@@ -337,11 +392,13 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
       t: TRANSLATIONS[preferences.language],
       announcement,
       journeyDraft,
+      offlineJourney,
       setLanguage,
       selectProfile,
       toggleFlag,
       resetPreferences,
       saveJourneyDraft,
+      saveSuccessfulJourneyPlan,
       startJourney,
       updateCurrentStation,
       clearJourneyDraft,
@@ -352,9 +409,11 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
       buildMobilityContext,
       clearJourneyDraft,
       journeyDraft,
+      offlineJourney,
       preferences,
       resetPreferences,
       saveJourneyDraft,
+      saveSuccessfulJourneyPlan,
       selectProfile,
       setLanguage,
       startJourney,

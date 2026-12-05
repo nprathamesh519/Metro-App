@@ -3,7 +3,6 @@ import {
   AlertTriangle,
   Bot,
   Camera,
-  ChevronDown,
   CreditCard,
   Home,
   Info,
@@ -52,17 +51,17 @@ const NAV_ITEMS: NavItemConfig[] = [
     to: '/announcement-interpreter',
     labelKey: 'announcementInterpreter',
     icon: Volume2,
-    implemented: false,
+    implemented: true,
     group: 'ai',
   },
   {
     to: '/assistance-card',
     labelKey: 'smartAssistanceCard',
     icon: CreditCard,
-    implemented: false,
+    implemented: true,
     group: 'ai',
   },
-  { to: '/report-issue', labelKey: 'issueReporting', icon: AlertTriangle, implemented: false, group: 'ai' },
+  { to: '/report-issue', labelKey: 'issueReporting', icon: AlertTriangle, implemented: true, group: 'ai' },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -85,9 +84,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   const primaryItems = NAV_ITEMS.filter((item) => item.group === 'primary');
   const supportItems = NAV_ITEMS.filter((item) => item.group === 'support');
-  const upcomingItems = NAV_ITEMS.filter((item) => item.group === 'ai');
+  const aiToolItems = NAV_ITEMS.filter((item) => item.group === 'ai');
 
-  const renderNavLinks = (items: NavItemConfig[], onNavigate?: () => void, showSoonTag = false) =>
+  const renderNavLinks = (items: NavItemConfig[], onNavigate?: () => void) =>
     items.map((item) => {
       const Icon = item.icon;
       return (
@@ -104,23 +103,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
             }`
           }
         >
-          {({ isActive }) => (
-            <>
-              <span className="flex min-w-0 items-center gap-2.5">
-                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="leading-snug">{t.nav[item.labelKey]}</span>
-              </span>
-              {showSoonTag && !item.implemented && (
-                <span
-                  className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                    isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
-                  }`}
-                >
-                  {t.status.upcoming}
-                </span>
-              )}
-            </>
-          )}
+          <>
+            <span className="flex min-w-0 items-center gap-2.5">
+              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="leading-snug">{t.nav[item.labelKey]}</span>
+            </span>
+          </>
         </NavLink>
       );
     });
@@ -136,23 +124,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       <div className="space-y-1">
         <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          {t.nav.aiModulesSection}
+        </p>
+        {renderNavLinks(aiToolItems, onNavigate)}
+      </div>
+
+      <div className="space-y-1">
+        <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
           {t.nav.supportSection}
         </p>
         {renderNavLinks(supportItems, onNavigate)}
       </div>
-
-      <details className="group rounded-xl border border-slate-200 bg-slate-50/70">
-        <summary className="flex min-h-[40px] cursor-pointer list-none items-center justify-between px-3 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900">
-          <span>{t.nav.aiModulesSection}</span>
-          <ChevronDown
-            className="h-3.5 w-3.5 transition-transform group-open:rotate-180"
-            aria-hidden="true"
-          />
-        </summary>
-        <div className="space-y-1 px-1.5 pb-2">
-          {renderNavLinks(upcomingItems, onNavigate, true)}
-        </div>
-      </details>
     </div>
   );
 
@@ -170,7 +152,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         {/* Desktop Sidebar */}
         <aside
           aria-label="Primary navigation"
-          className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white md:flex lg:w-72"
+          className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white md:flex lg:w-72 print:hidden"
         >
           <div className="border-b border-slate-200 px-4 py-4">
             <Link to="/" className="flex items-center gap-3 rounded-xl p-1">
@@ -207,7 +189,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Top Bar */}
-          <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
+          <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xs print:hidden">
             <div className="flex items-center justify-between gap-2 px-3 py-2.5 sm:px-6">
               <div className="flex min-w-0 items-center gap-2.5 md:hidden">
                 <Link to="/" className="flex min-w-0 items-center gap-2">
@@ -270,7 +252,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile bottom navigation"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-xs md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-xs md:hidden print:hidden"
       >
         <div className="grid grid-cols-5">
           {[

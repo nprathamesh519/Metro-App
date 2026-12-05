@@ -4,7 +4,6 @@ import test from 'node:test';
 import type { AddressInfo } from 'node:net';
 import { createApp } from '../server/src/app.js';
 import { parseEnv } from '../server/src/config/env.js';
-import { NotImplementedError } from '../server/src/middleware/errorHandler.js';
 import { GoogleGeminiService } from '../server/src/services/geminiService.js';
 
 async function withServer<T>(
@@ -61,7 +60,7 @@ test('GET /api/health returns ok status and security headers', async () => {
   });
 });
 
-test('GET /api/capabilities accurately reports Phase 3 Pune Metro dataset and feature flags', async () => {
+test('GET /api/capabilities accurately reports Phase 5 Pune Metro dataset and feature flags', async () => {
   const env = parseEnv({ NODE_ENV: 'test', GEMINI_API_KEY: '' });
   const app = createApp({ env });
 
@@ -85,11 +84,17 @@ test('GET /api/capabilities accurately reports Phase 3 Pune Metro dataset and fe
       features: Record<string, { implemented: boolean; status: string }>;
     };
 
-    assert.equal(body.phase, 'phase-3');
+    assert.equal(body.phase, 'phase-5');
     assert.equal(body.gemini.configured, false);
     assert.equal(body.gemini.endpointsImplemented, true);
     assert.equal(body.gemini.functionCallingEnabled, true);
-    assert.deepEqual(body.gemini.activeEndpoints, ['/api/ai/vision', '/api/ai/assistant']);
+    assert.deepEqual(body.gemini.activeEndpoints, [
+      '/api/ai/vision',
+      '/api/ai/assistant',
+      '/api/ai/audio',
+      '/api/ai/assistance-card',
+      '/api/reports/generate',
+    ]);
     assert.equal(body.gemini.status, 'unconfigured');
     assert.equal(body.storage.transitDatasetLoaded, true);
     assert.equal(body.storage.stationCount, 29);
@@ -101,7 +106,9 @@ test('GET /api/capabilities accurately reports Phase 3 Pune Metro dataset and fe
     assert.equal(body.features.aiAssistant.implemented, true);
     assert.equal(body.features.journeyPlanner.implemented, true);
     assert.equal(body.features.journeyRecovery.implemented, true);
-    assert.equal(body.features.announcementInterpreter.implemented, false);
+    assert.equal(body.features.announcementInterpreter.implemented, true);
+    assert.equal(body.features.smartAssistanceCard.implemented, true);
+    assert.equal(body.features.issueReporting.implemented, true);
   });
 });
 
@@ -133,25 +140,34 @@ test('Unknown API route returns structured 404 JSON', async () => {
   });
 });
 
-test('GoogleGeminiService Phase 4 interpretAnnouncement still throws NotImplementedError', async () => {
+test('Unconfigured GoogleGeminiService rejects Phase 5 interpretAnnouncement with GEMINI_NOT_CONFIGURED', async () => {
   const env = parseEnv({ NODE_ENV: 'test' });
   const service = new GoogleGeminiService(env);
   assert.equal(service.isConfigured(), false);
   await assert.rejects(
     () =>
-      service.interpretAnnouncement('AAAA', 'audio/webm', {
-        profile: 'regular_commuter',
-        language: 'en',
-        accessibility: {
-          avoidStairs: false,
-          preferStepFree: false,
-          minimizeWalking: false,
-          simplifiedInstructions: false,
-          largeText: false,
-          voiceAssistance: false,
+      service.interpretAnnouncement({
+        audio: {
+          mimeType: 'audio/webm',
+          dataBase64: 'AAAAQUFBQUFBQUFBQUFBQUFBQQ==',
         },
-        journey: { journeyStage: 'platform' },
+        context: {
+          profile: 'regular_commuter',
+          language: 'en',
+          accessibility: {
+            avoidStairs: false,
+            preferStepFree: false,
+            minimizeWalking: false,
+            simplifiedInstructions: false,
+            largeText: false,
+            voiceAssistance: false,
+          },
+          journey: { journeyStage: 'platform' },
+        },
       }),
-    NotImplementedError,
+    (err: unknown) =>
+      err instanceof Error &&
+      'code' in err &&
+      (err as { code?: string }).code === 'GEMINI_NOT_CONFIGURED',
   );
 });

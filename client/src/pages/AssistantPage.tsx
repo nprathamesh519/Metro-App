@@ -5,9 +5,11 @@ import {
   ChevronDown,
   ImagePlus,
   Loader2,
+  Mic,
   RefreshCw,
   RotateCcw,
   Send,
+  Square,
   Trash2,
   XCircle,
 } from 'lucide-react';
@@ -21,7 +23,9 @@ import type {
 } from '@shared/types';
 import { useCapabilities } from '@/context/CapabilitiesContext';
 import { usePreferences } from '@/context/PreferencesContext';
+import { useSpeechRecognition } from '@/hooks/useSpeechRecognition';
 import { AiGuidanceCards } from '@/components/AiGuidanceCards';
+import { OfflineAiNotice } from '@/components/OfflineAiNotice';
 import { prepareImageForUpload, type PreparedImagePayload } from '@/utils/imageCompression';
 
 interface ChatTurn {
@@ -52,7 +56,8 @@ const STARTER_PROMPTS: Record<SupportedLanguage, string[]> = {
 
 export function AssistantPage() {
   const { preferences, journeyDraft, buildMobilityContext, t } = usePreferences();
-  const { capabilities } = useCapabilities();
+  const { isOnline, capabilities } = useCapabilities();
+  const speechRec = useSpeechRecognition(preferences.language);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -285,6 +290,8 @@ export function AssistantPage() {
         </details>
       </section>
 
+      <OfflineAiNotice />
+
       {capabilities && !capabilities.gemini.configured && (
         <section
           role="status"
@@ -310,7 +317,7 @@ export function AssistantPage() {
                 <button
                   key={prompt}
                   type="button"
-                  disabled={sending}
+                  disabled={!isOnline || sending}
                   onClick={() => void submitMessage(prompt, null, true)}
                   className="min-h-[40px] rounded-xl border border-[#0F766E]/30 bg-[#0F766E]/6 px-3.5 py-2 text-xs font-semibold text-[#0F766E] transition-colors hover:bg-[#0F766E]/12 disabled:opacity-50"
                 >
@@ -430,15 +437,51 @@ export function AssistantPage() {
             className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900"
           />
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <button
-              type="button"
-              disabled={sending}
-              onClick={() => fileInputRef.current?.click()}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-            >
-              <ImagePlus className="h-4 w-4" aria-hidden="true" />
-              <span>{t.assistantPage.attachImageBtn}</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={sending}
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              >
+                <ImagePlus className="h-4 w-4" aria-hidden="true" />
+                <span>{t.assistantPage.attachImageBtn}</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={sending}
+                onClick={() => {
+                  if (speechRec.listening) {
+                    speechRec.stopListening();
+                    return;
+                  }
+                  setError(null);
+                  speechRec.startListening(
+                    (transcript) => setMessage(transcript),
+                    (code) => {
+                      if (code === 'unsupported') {
+                        setError(t.voiceSearch.unsupportedError);
+                      } else if (code === 'not-allowed' || code === 'service-not-allowed') {
+                        setError(t.voiceSearch.micDeniedError);
+                      }
+                    },
+                  );
+                }}
+                className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border-2 px-3.5 py-2 text-sm font-semibold transition-colors ${
+                  speechRec.listening
+                    ? 'border-[#EA4335] bg-[#EA4335] text-white animate-pulse'
+                    : 'border-[#0F766E]/40 bg-[#0F766E]/8 text-[#0F766E] hover:bg-[#0F766E]/15'
+                }`}
+              >
+                {speechRec.listening ? (
+                  <Square className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Mic className="h-4 w-4" aria-hidden="true" />
+                )}
+                <span>{t.voiceSearch.speakStationBtn}</span>
+              </button>
+            </div>
 
             <div className="flex items-center gap-2">
               {sending && (
@@ -454,7 +497,7 @@ export function AssistantPage() {
 
               <button
                 type="submit"
-                disabled={!message.trim() || sending}
+                disabled={!isOnline || !message.trim() || sending}
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#0F766E] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0D655E] disabled:opacity-50"
               >
                 {sending ? (

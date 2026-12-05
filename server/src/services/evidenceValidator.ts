@@ -59,7 +59,7 @@ export function loadVerifiedSourceRefs(rootDir: string): Set<string> {
   return refs;
 }
 
-function stripFabricatedConfidence(text: string): string {
+export function stripFabricatedConfidence(text: string): string {
   return text
     .replace(/\b\d{1,3}(?:\.\d+)?%\s*(?:confidence|certainty|sure|accurate)\b/gi, '')
     .replace(/\((?:confidence|certainty)\s*[:=]?\s*\d{1,3}(?:\.\d+)?%\)/gi, '')
@@ -67,31 +67,13 @@ function stripFabricatedConfidence(text: string): string {
     .trim();
 }
 
-const UNVERIFIED_CLAIM_FALLBACK_NOTE: Record<SupportedLanguage, string> = {
-  en: 'Some operational or transit details could not be matched against a verified dataset or tool result and must be confirmed at the station or via official transit sources.',
-  mr: 'काही वाहतूक किंवा स्थानक तपशील प्रमाणित डेटाशी किंवा टूल निकालाशी जुळले नाहीत; कृपया स्थानक कर्मचारी किंवा अधिकृत स्रोतांकडून खात्री करा.',
-  hi: 'कुछ परिवहन या स्टेशन विवरण सत्यापित डेटासेट या टूल परिणाम से मेल नहीं खाते; कृपया स्टेशन कर्मचारियों या आधिकारिक स्रोतों से पुष्टि करें।',
-};
-
-export interface ValidatedGuidanceResult {
-  guidance: StructuredMobilityGuidance;
-  downgradedVerifiedClaims: number;
-}
-
-/**
- * Enforces evidence integrity on Gemini outputs:
- * - Never allows Gemini to mark claims as VERIFIED without a matching verified sourceRef.
- * - Strips fabricated confidence percentages.
- * - Marks requiresStaffConfirmation when unverified claims were downgraded.
- */
-export function validateAndNormalizeGuidance(
-  rawGuidance: StructuredMobilityGuidance,
-  requestedLanguage: SupportedLanguage,
+export function normalizeEvidenceList(
+  rawEvidence: EvidenceItem[],
   verifiedSourceRefs: Set<string>,
-): ValidatedGuidanceResult {
+): { evidence: EvidenceItem[]; downgradedVerifiedClaims: number } {
   let downgradedVerifiedClaims = 0;
 
-  const normalizedEvidence: EvidenceItem[] = rawGuidance.evidence.map((item) => {
+  const evidence: EvidenceItem[] = rawEvidence.map((item) => {
     const cleanDetail = stripFabricatedConfidence(item.detail) || item.detail.trim();
     const cleanRef = item.sourceRef?.trim() || undefined;
 
@@ -117,6 +99,36 @@ export function validateAndNormalizeGuidance(
       ...(cleanRef ? { sourceRef: cleanRef } : {}),
     };
   });
+
+  return { evidence, downgradedVerifiedClaims };
+}
+
+export const UNVERIFIED_CLAIM_FALLBACK_NOTE: Record<SupportedLanguage, string> = {
+  en: 'Some operational or transit details could not be matched against a verified dataset or tool result and must be confirmed at the station or via official transit sources.',
+  mr: 'काही वाहतूक किंवा स्थानक तपशील प्रमाणित डेटाशी किंवा टूल निकालाशी जुळले नाहीत; कृपया स्थानक कर्मचारी किंवा अधिकृत स्रोतांकडून खात्री करा.',
+  hi: 'कुछ परिवहन या स्टेशन विवरण सत्यापित डेटासेट या टूल परिणाम से मेल नहीं खाते; कृपया स्टेशन कर्मचारियों या आधिकारिक स्रोतों से पुष्टि करें।',
+};
+
+export interface ValidatedGuidanceResult {
+  guidance: StructuredMobilityGuidance;
+  downgradedVerifiedClaims: number;
+}
+
+/**
+ * Enforces evidence integrity on Gemini outputs:
+ * - Never allows Gemini to mark claims as VERIFIED without a matching verified sourceRef.
+ * - Strips fabricated confidence percentages.
+ * - Marks requiresStaffConfirmation when unverified claims were downgraded.
+ */
+export function validateAndNormalizeGuidance(
+  rawGuidance: StructuredMobilityGuidance,
+  requestedLanguage: SupportedLanguage,
+  verifiedSourceRefs: Set<string>,
+): ValidatedGuidanceResult {
+  const { evidence: normalizedEvidence, downgradedVerifiedClaims } = normalizeEvidenceList(
+    rawGuidance.evidence,
+    verifiedSourceRefs,
+  );
 
   const unknownInformation = rawGuidance.unknownInformation
     .map(stripFabricatedConfidence)

@@ -4,9 +4,11 @@ import {
   Camera,
   ChevronDown,
   Loader2,
+  Mic,
   RefreshCw,
   Send,
   ShieldCheck,
+  Square,
   Trash2,
   Upload,
   XCircle,
@@ -20,20 +22,26 @@ import type {
 } from '@shared/types';
 import { useCapabilities } from '@/context/CapabilitiesContext';
 import { usePreferences } from '@/context/PreferencesContext';
+import { useSpeechRecognition } from '@/hooks/useSpeechRecognition';
 import { AiGuidanceCards } from '@/components/AiGuidanceCards';
+import { CameraCaptureModal } from '@/components/CameraCaptureModal';
+import { OfflineAiNotice } from '@/components/OfflineAiNotice';
 import {
   prepareImageForUpload,
   type PreparedImagePayload,
 } from '@/utils/imageCompression';
 
 export function VisualNavigatorPage() {
-  const { journeyDraft, buildMobilityContext, t } = usePreferences();
-  const { capabilities } = useCapabilities();
+  const { preferences, journeyDraft, buildMobilityContext, t } = usePreferences();
+  const { isOnline, capabilities } = useCapabilities();
+  const speechRec = useSpeechRecognition(preferences.language);
 
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
   const uploadInputRef = useRef<HTMLInputElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [voiceTarget, setVoiceTarget] = useState<'question' | 'followup' | null>(null);
   const [preparedImage, setPreparedImage] = useState<PreparedImagePayload | null>(null);
   const [question, setQuestion] = useState('');
   const [followUpQuestion, setFollowUpQuestion] = useState('');
@@ -62,13 +70,7 @@ export function VisualNavigatorPage() {
       currentStation: currentStation.trim() || journeyDraft?.currentStation,
     });
 
-  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) {
-      return;
-    }
-
+  const processImageFile = async (file: File) => {
     setError(null);
     setPreparingImage(true);
     try {
@@ -84,6 +86,43 @@ export function VisualNavigatorPage() {
     } finally {
       setPreparingImage(false);
     }
+  };
+
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) {
+      return;
+    }
+    await processImageFile(file);
+  };
+
+  const handleVoiceQuestion = (target: 'question' | 'followup') => {
+    if (speechRec.listening) {
+      speechRec.stopListening();
+      setVoiceTarget(null);
+      return;
+    }
+    setError(null);
+    setVoiceTarget(target);
+    speechRec.startListening(
+      (transcript) => {
+        setVoiceTarget(null);
+        if (target === 'question') {
+          setQuestion(transcript);
+        } else {
+          setFollowUpQuestion(transcript);
+        }
+      },
+      (code) => {
+        setVoiceTarget(null);
+        if (code === 'unsupported') {
+          setError(t.voiceSearch.unsupportedError);
+        } else if (code === 'not-allowed' || code === 'service-not-allowed') {
+          setError(t.voiceSearch.micDeniedError);
+        }
+      },
+    );
   };
 
   const handleRemoveImage = () => {
@@ -171,6 +210,8 @@ export function VisualNavigatorPage() {
         </p>
       </section>
 
+      <OfflineAiNotice />
+
       {capabilities && !capabilities.gemini.configured && (
         <section
           role="status"
@@ -204,7 +245,7 @@ export function VisualNavigatorPage() {
           <button
             type="button"
             disabled={preparingImage || analyzing}
-            onClick={() => cameraInputRef.current?.click()}
+            onClick={() => setCameraOpen(true)}
             className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#0F766E] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0D655E] disabled:opacity-60"
           >
             <Camera className="h-4 w-4" aria-hidden="true" />
@@ -257,14 +298,34 @@ export function VisualNavigatorPage() {
           <label htmlFor="vision-question" className="block text-sm font-semibold text-slate-800">
             {t.visualNavigatorPage.questionLabel}
           </label>
-          <input
-            id="vision-question"
-            type="text"
-            value={question}
-            onChange={(e) => setQuestion(e.target.value)}
-            placeholder={t.visualNavigatorPage.questionPlaceholder}
-            className="mt-1 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900"
-          />
+          <div className="mt-1 flex items-center gap-2">
+            <input
+              id="vision-question"
+              type="text"
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+              placeholder={t.visualNavigatorPage.questionPlaceholder}
+              className="min-h-[46px] min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900"
+            />
+            <button
+              type="button"
+              onClick={() => handleVoiceQuestion('question')}
+              aria-label={t.voiceSearch.speakStationBtn}
+              title={t.voiceSearch.speakStationBtn}
+              className={`inline-flex h-[46px] shrink-0 items-center gap-1.5 rounded-xl border-2 px-3.5 text-xs font-bold transition-colors ${
+                speechRec.listening && voiceTarget === 'question'
+                  ? 'border-[#EA4335] bg-[#EA4335] text-white animate-pulse'
+                  : 'border-[#0F766E]/40 bg-[#0F766E]/8 text-[#0F766E] hover:bg-[#0F766E]/15'
+              }`}
+            >
+              {speechRec.listening && voiceTarget === 'question' ? (
+                <Square className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Mic className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span>{t.voiceSearch.speakStationBtn}</span>
+            </button>
+          </div>
         </div>
 
         {/* Optional Trip Context collapsed to keep UI uncluttered */}
@@ -315,7 +376,7 @@ export function VisualNavigatorPage() {
         <div className="mt-4 flex flex-wrap items-center gap-2.5">
           <button
             type="button"
-            disabled={!preparedImage || preparingImage || analyzing}
+            disabled={!isOnline || !preparedImage || preparingImage || analyzing}
             onClick={() => void runAnalysis(question, false)}
             className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#4285F4] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
           >
@@ -382,14 +443,32 @@ export function VisualNavigatorPage() {
                 {t.visualNavigatorPage.followUpTitle}
               </label>
               <div className="flex flex-col gap-2 sm:flex-row">
-                <input
-                  id="vision-followup"
-                  type="text"
-                  value={followUpQuestion}
-                  onChange={(e) => setFollowUpQuestion(e.target.value)}
-                  placeholder={t.visualNavigatorPage.followUpPlaceholder}
-                  className="min-h-[44px] flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900"
-                />
+                <div className="flex flex-1 items-center gap-2">
+                  <input
+                    id="vision-followup"
+                    type="text"
+                    value={followUpQuestion}
+                    onChange={(e) => setFollowUpQuestion(e.target.value)}
+                    placeholder={t.visualNavigatorPage.followUpPlaceholder}
+                    className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleVoiceQuestion('followup')}
+                    aria-label={t.voiceSearch.speakStationBtn}
+                    className={`inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-xl border-2 transition-colors ${
+                      speechRec.listening && voiceTarget === 'followup'
+                        ? 'border-[#EA4335] bg-[#EA4335] text-white animate-pulse'
+                        : 'border-[#0F766E]/40 bg-[#0F766E]/8 text-[#0F766E]'
+                    }`}
+                  >
+                    {speechRec.listening && voiceTarget === 'followup' ? (
+                      <Square className="h-4 w-4" aria-hidden="true" />
+                    ) : (
+                      <Mic className="h-4 w-4" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
                 <button
                   type="submit"
                   disabled={!followUpQuestion.trim() || analyzing}
@@ -403,6 +482,13 @@ export function VisualNavigatorPage() {
           </section>
         </div>
       )}
+
+      <CameraCaptureModal
+        open={cameraOpen}
+        onClose={() => setCameraOpen(false)}
+        onCaptureFile={(file) => void processImageFile(file)}
+        onFallbackFilePicker={() => cameraInputRef.current?.click()}
+      />
     </div>
   );
 }

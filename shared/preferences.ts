@@ -97,6 +97,25 @@ export const PROFILE_SUGGESTED_DEFAULTS: Record<
   custom: {},
 };
 
+export const ASSISTANCE_NEED_IDS = [
+  'finding_lift',
+  'avoid_stairs',
+  'finding_platform',
+  'ticket_instructions',
+  'finding_staff',
+  'accessible_navigation',
+  'language_barrier',
+] as const;
+
+export const ACCESSIBILITY_ISSUE_CATEGORY_IDS = [
+  'obstructed_passage',
+  'damaged_signage',
+  'accessibility_barrier',
+  'blocked_ramp',
+  'unclear_passenger_info',
+  'other_infrastructure',
+] as const;
+
 export const FEATURE_CATALOG: Record<FeatureId, FeatureCapability> = {
   home: {
     id: 'home',
@@ -128,9 +147,9 @@ export const FEATURE_CATALOG: Record<FeatureId, FeatureCapability> = {
   announcementInterpreter: {
     id: 'announcementInterpreter',
     route: '/announcement-interpreter',
-    implemented: false,
-    status: 'upcoming',
-    phase: 'phase-4',
+    implemented: true,
+    status: 'ready',
+    phase: 'phase-5',
     requiresGemini: true,
     requiresTransitData: false,
   },
@@ -155,18 +174,18 @@ export const FEATURE_CATALOG: Record<FeatureId, FeatureCapability> = {
   smartAssistanceCard: {
     id: 'smartAssistanceCard',
     route: '/assistance-card',
-    implemented: false,
-    status: 'upcoming',
-    phase: 'phase-4',
-    requiresGemini: false,
+    implemented: true,
+    status: 'ready',
+    phase: 'phase-5',
+    requiresGemini: true,
     requiresTransitData: false,
   },
   issueReporting: {
     id: 'issueReporting',
     route: '/report-issue',
-    implemented: false,
-    status: 'upcoming',
-    phase: 'phase-4',
+    implemented: true,
+    status: 'ready',
+    phase: 'phase-5',
     requiresGemini: true,
     requiresTransitData: true,
   },

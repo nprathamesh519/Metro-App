@@ -5,6 +5,7 @@ import {
   ChevronDown,
   ExternalLink,
   Info,
+  MapPin,
   Square,
   TrainFront,
   Volume2,
@@ -12,6 +13,7 @@ import {
 import type { DeterministicRouteResult } from '@shared/types';
 import { usePreferences } from '@/context/PreferencesContext';
 import { useSpeechSynthesis } from '@/hooks/useSpeechSynthesis';
+import { buildGoogleMapsStationUrl } from '@/components/OfflineJourneyCard';
 import { StatusBadge } from '@/components/StatusBadge';
 
 interface RouteVisualizationProps {
@@ -224,6 +226,24 @@ export function RouteVisualization({ route }: RouteVisualizationProps) {
         <p className="mt-4 rounded-xl border border-[#FBBC05]/45 bg-[#FBBC05]/12 px-3.5 py-2.5 text-xs font-semibold text-[#713F12]">
           {t.transit.liveConfirmationWarning}
         </p>
+
+        {/* Last-mile Assistance (Destination in Google Maps) */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#4285F4]/30 bg-[#4285F4]/6 p-4">
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-bold text-slate-900">{t.lastMile.title}</p>
+            <p className="mt-0.5 text-xs text-slate-600">{t.lastMile.honestyNote}</p>
+          </div>
+          <a
+            href={buildGoogleMapsStationUrl(route.destination.name)}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#4285F4] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-600"
+          >
+            <MapPin className="h-4 w-4" aria-hidden="true" />
+            <span>{t.lastMile.openGoogleMapsBtn}</span>
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
+        </div>
       </section>
 
       {/* Collapsible Accessibility & Source Details (Keeps UI clean) */}

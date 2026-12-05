@@ -13,13 +13,17 @@ import { Link, useSearchParams } from 'react-router-dom';
 import type { DeterministicRouteResult, JourneyPlanResponse } from '@shared/types';
 import { usePreferences } from '@/context/PreferencesContext';
 import { useStations } from '@/hooks/useStations';
+import { OfflineJourneyCard } from '@/components/OfflineJourneyCard';
 import { RouteVisualization } from '@/components/RouteVisualization';
 import { StationSearchSelect } from '@/components/StationSearchSelect';
+import { useCapabilities } from '@/context/CapabilitiesContext';
 
 export function JourneyPlannerPage() {
   const [searchParams] = useSearchParams();
-  const { preferences, journeyDraft, startJourney, updateCurrentStation, t } = usePreferences();
-  const { stations, loading: stationsLoading, error: stationsError } = useStations();
+  const { preferences, journeyDraft, saveSuccessfulJourneyPlan, startJourney, updateCurrentStation, t } =
+    usePreferences();
+  const { isOnline, apiReachable } = useCapabilities();
+  const { stations, loading: stationsLoading, error: stationsError, reload: reloadStations } = useStations();
 
   const paramFrom = searchParams.get('from') ?? '';
   const paramTo = searchParams.get('to') ?? '';
@@ -61,13 +65,21 @@ export function JourneyPlannerPage() {
           throw new Error(body.error?.message || `Route planning failed (${res.status})`);
         }
         setRoute(body.route);
+        if (body.route.reachable) {
+          saveSuccessfulJourneyPlan(body.route);
+        }
       } catch (err) {
         setPlanError(err instanceof Error ? err.message : 'Unable to calculate route.');
       } finally {
         setPlanning(false);
       }
     },
-    [preferences.avoidStairs, preferences.minimizeWalking, preferences.preferStepFree],
+    [
+      preferences.avoidStairs,
+      preferences.minimizeWalking,
+      preferences.preferStepFree,
+      saveSuccessfulJourneyPlan,
+    ],
   );
 
   // Auto-calculate when coming from Home quick trip form with ?from=...&to=...
@@ -160,7 +172,7 @@ export function JourneyPlannerPage() {
 
             <button
               type="submit"
-              disabled={!originId || !destinationId || stationsLoading || planning}
+              disabled={!isOnline || !originId || !destinationId || stationsLoading || planning}
               className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#0F766E] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0D655E] disabled:opacity-50"
             >
               {planning ? (
@@ -208,6 +220,10 @@ export function JourneyPlannerPage() {
           </div>
         )}
       </section>
+
+      {(!isOnline || !apiReachable) && (
+        <OfflineJourneyCard onRetry={() => void reloadStations()} />
+      )}
 
       {route && <RouteVisualization route={route} />}
 
