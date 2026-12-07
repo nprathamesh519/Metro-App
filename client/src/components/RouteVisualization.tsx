@@ -2,10 +2,16 @@ import {
   Accessibility,
   AlertTriangle,
   ArrowRightLeft,
+  CheckCircle2,
   ChevronDown,
   ExternalLink,
+  HelpCircle,
   Info,
   MapPin,
+  Pause,
+  Play,
+  RotateCcw,
+  Sparkles,
   Square,
   TrainFront,
   Volume2,
@@ -22,7 +28,11 @@ interface RouteVisualizationProps {
 
 export function RouteVisualization({ route }: RouteVisualizationProps) {
   const { preferences, t } = usePreferences();
-  const speech = useSpeechSynthesis(preferences.language);
+  const speech = useSpeechSynthesis(preferences.language, {
+    ratePreference: preferences.speechRate ?? 'normal',
+  });
+  const simpleSteps = route.simpleSteps?.[preferences.language] ?? [];
+  const visualAlertHighlight = Boolean(preferences.visualAlerts || preferences.hearingImpaired);
 
   const buildSpokenRouteText = () => {
     if (!route.reachable) {
@@ -85,32 +95,85 @@ export function RouteVisualization({ route }: RouteVisualizationProps) {
             )}
           </div>
 
-          {speech.supported && speech.voiceAvailable && (
-            speech.speaking ? (
+          {speech.supported && speech.voiceAvailable ? (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {!speech.speaking ? (
+                <button
+                  type="button"
+                  onClick={() => speech.play(buildSpokenRouteText())}
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#7C3AED] bg-[#7C3AED]/8 px-3.5 py-2 text-xs font-semibold text-[#7C3AED] hover:bg-[#7C3AED]/15"
+                >
+                  <Volume2 className="h-4 w-4" aria-hidden="true" />
+                  <span>{t.transit.listenRoute}</span>
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={speech.paused ? speech.resume : speech.pause}
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                  >
+                    {speech.paused ? (
+                      <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                    <span>
+                      {speech.paused ? t.quickToolbar.resumeBtn : t.quickToolbar.pauseBtn}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={speech.stop}
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[#EA4335] px-3 py-2 text-xs font-semibold text-white"
+                  >
+                    <Square className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{t.transit.stopListen}</span>
+                  </button>
+                </>
+              )}
               <button
                 type="button"
-                onClick={speech.stop}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#EA4335] px-3.5 py-2 text-xs font-semibold text-white"
+                onClick={() => speech.repeat(buildSpokenRouteText())}
+                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                title={t.quickToolbar.repeatBtn}
               >
-                <Square className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{t.transit.stopListen}</span>
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t.quickToolbar.repeatBtn}</span>
               </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => speech.play(buildSpokenRouteText())}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#0F766E] bg-[#0F766E]/8 px-3.5 py-2 text-xs font-semibold text-[#0F766E] hover:bg-[#0F766E]/15"
-              >
-                <Volume2 className="h-4 w-4" aria-hidden="true" />
-                <span>{t.transit.listenRoute}</span>
-              </button>
-            )
+            </div>
+          ) : (
+            <span className="text-xs font-medium text-amber-800">
+              {t.aiGuidance.voiceUnavailable}
+            </span>
           )}
         </div>
 
         <h3 className="mt-3 text-xl font-bold text-slate-900">
           {route.origin.name} → {route.destination.name}
         </h3>
+
+        {/* Simple Navigation Instructions Mode */}
+        {preferences.simplifiedInstructions && simpleSteps.length > 0 && (
+          <div className="mt-4 rounded-2xl border-2 border-[#7C3AED]/30 bg-[#7C3AED]/6 p-4">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-[#7C3AED]" aria-hidden="true" />
+              <h4 className="text-sm font-bold text-slate-900">
+                {t.transit.simpleStepsTitle}
+              </h4>
+            </div>
+            <ol className="mt-2.5 space-y-2 text-sm font-medium text-slate-900">
+              {simpleSteps.map((step, idx) => (
+                <li key={`${idx}-${step.slice(0, 15)}`} className="flex items-start gap-2.5">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#7C3AED] text-xs font-bold text-white">
+                    {idx + 1}
+                  </span>
+                  <span className="pt-0.5">{step}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
 
         {route.skippedNonOperationalStations.length > 0 && (
           <p className="mt-2 rounded-xl border border-[#FBBC05]/45 bg-[#FBBC05]/12 px-3.5 py-2 text-xs font-medium text-[#713F12]">
@@ -222,9 +285,74 @@ export function RouteVisualization({ route }: RouteVisualizationProps) {
           </div>
         )}
 
+        {/* Honest Structured Accessibility Status Overview */}
+        <div
+          className={`mt-4 rounded-2xl border p-4 ${
+            visualAlertHighlight
+              ? 'border-2 border-amber-500 bg-amber-50'
+              : 'border-slate-200 bg-slate-50'
+          }`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h4 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+              <Accessibility className="h-4 w-4 text-[#7C3AED]" aria-hidden="true" />
+              <span>{t.transit.accessibilityOverviewTitle}</span>
+            </h4>
+            <StatusBadge
+              tone={
+                route.accessibilityAssessment.documentedStepFreeSupport === 'documented'
+                  ? 'ready'
+                  : 'warning'
+              }
+            >
+              {route.accessibilityAssessment.documentedStepFreeSupport === 'documented'
+                ? t.transit.stepFreeDocumentedBadge
+                : route.accessibilityAssessment.documentedStepFreeSupport === 'unavailable'
+                  ? t.transit.accessibilityUnavailableBadge
+                  : t.transit.confirmAtStationBadge}
+            </StatusBadge>
+          </div>
+
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <div>
+              <p className="flex items-center gap-1.5 text-xs font-bold text-emerald-900">
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
+                <span>{t.transit.confirmedFeaturesLabel}</span>
+              </p>
+              {route.accessibilityAssessment.confirmedFeatures &&
+              route.accessibilityAssessment.confirmedFeatures.length > 0 ? (
+                <ul className="mt-1 space-y-1 text-xs text-slate-800">
+                  {route.accessibilityAssessment.confirmedFeatures.map((feat) => (
+                    <li key={feat}>• {feat}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-1 text-xs font-medium text-amber-900">
+                  {t.transit.accessibilityUnavailableBadge}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <p className="flex items-center gap-1.5 text-xs font-bold text-amber-900">
+                <HelpCircle className="h-3.5 w-3.5 text-amber-700" aria-hidden="true" />
+                <span>{t.transit.unavailableAndStaffLabel}</span>
+              </p>
+              <ul className="mt-1 space-y-1 text-xs text-slate-700">
+                {(route.accessibilityAssessment.staffConfirmationItems ?? route.accessibilityAssessment.notes)
+                  .slice(0, 3)
+                  .map((item) => (
+                    <li key={item}>• {item}</li>
+                  ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+
         {/* Simple Staff Reminder */}
-        <p className="mt-4 rounded-xl border border-[#FBBC05]/45 bg-[#FBBC05]/12 px-3.5 py-2.5 text-xs font-semibold text-[#713F12]">
-          {t.transit.liveConfirmationWarning}
+        <p className="mt-4 flex items-start gap-2 rounded-xl border border-[#FBBC05]/45 bg-[#FBBC05]/12 px-3.5 py-2.5 text-xs font-semibold text-[#713F12]">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{t.transit.liveConfirmationWarning}</span>
         </p>
 
         {/* Last-mile Assistance (Destination in Google Maps) */}

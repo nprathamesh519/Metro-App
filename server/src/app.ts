@@ -3,16 +3,25 @@ import path from 'node:path';
 import express from 'express';
 import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
+import type { StationIndoorMap } from '../../shared/indoorTypes.js';
 import type { AppEnv } from './config/env.js';
 import { apiNotFoundHandler, createErrorHandler } from './middleware/errorHandler.js';
 import { safeRequestLogger } from './middleware/logger.js';
 import { createAiRouter } from './routes/ai.js';
+import { createAdminRouter } from './routes/admin.js';
 import { createApiRouter } from './routes/api.js';
+import { createEmergencyRouter } from './routes/emergency.js';
+import { createIndoorRouter } from './routes/indoor.js';
 import { createReportsRouter } from './routes/reports.js';
 import { createTransitRouter } from './routes/transit.js';
+import type { AiProviderManager } from './services/ai/aiProviderManager.js';
+import { EmergencyService } from './services/emergencyService.js';
 import { loadVerifiedSourceRefs } from './services/evidenceValidator.js';
 import { GoogleGeminiService, type GeminiService } from './services/geminiService.js';
+import { IndoorMapRepository } from './services/indoorMapRepository.js';
+import { IndoorNavigationEngine } from './services/indoorNavigationEngine.js';
 import { RouteEngine } from './services/routeEngine.js';
+import { RecoveryEngine } from './services/recoveryEngine.js';
 import { TransitRepository } from './services/transitRepository.js';
 import { TransitToolExecutor } from './services/transitTools.js';
 
@@ -20,6 +29,8 @@ export interface CreateAppOptions {
   env: AppEnv;
   rootDir?: string;
   geminiService?: GeminiService;
+  providerManager?: AiProviderManager;
+  indoorMapsOverride?: StationIndoorMap[];
   serviceVersion?: string;
 }
 
@@ -30,7 +41,16 @@ export function createApp(options: CreateAppOptions): express.Express {
 
   const transitRepo = new TransitRepository(rootDir);
   const routeEngine = new RouteEngine(transitRepo);
-  const toolExecutor = new TransitToolExecutor(transitRepo, routeEngine);
+  const recoveryEngine = new RecoveryEngine(transitRepo, routeEngine);
+  const indoorRepo = new IndoorMapRepository(transitRepo, rootDir, options.indoorMapsOverride);
+  const indoorEngine = new IndoorNavigationEngine(indoorRepo);
+  const emergencyService = new EmergencyService(transitRepo, indoorRepo, rootDir);
+  const toolExecutor = new TransitToolExecutor(transitRepo, routeEngine, {
+    indoorRepo,
+    indoorEngine,
+    recoveryEngine,
+    emergencyService,
+  });
 
   const verifiedSourceRefs = new Set<string>([
     ...loadVerifiedSourceRefs(rootDir),
@@ -39,11 +59,19 @@ export function createApp(options: CreateAppOptions): express.Express {
 
   const geminiService =
     options.geminiService ??
-    new GoogleGeminiService(env, verifiedSourceRefs, undefined, toolExecutor);
+    new GoogleGeminiService(
+      env,
+      verifiedSourceRefs,
+      undefined,
+      toolExecutor,
+      transitRepo,
+      options.providerManager,
+    );
+  const resolvedProviderManager = geminiService.getProviderManager?.();
 
   const app = express();
   app.disable('x-powered-by');
-  app.set('trust proxy', env.TRUST_PROXY);
+  app.set('trust proxy', env.TRUST_PROXY ? 1 : false);
 
   app.use(
     helmet({
@@ -89,6 +117,42 @@ export function createApp(options: CreateAppOptions): express.Express {
     },
   });
 
+  const emergencyReportLimiter = rateLimit({
+    windowMs: env.RATE_LIMIT_WINDOW_MS,
+    limit: Math.min(20, env.RATE_LIMIT_MAX),
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+    message: {
+      error: {
+        code: 'EMERGENCY_REPORT_RATE_LIMIT',
+        message: 'Too many report requests. For urgent help, call 112 or alert station staff directly.',
+      },
+    },
+  });
+
+  if (resolvedProviderManager) {
+    app.use(
+      '/api/admin',
+      generalApiLimiter,
+      createAdminRouter({
+        providerManager: resolvedProviderManager,
+        adminToken: env.ADMIN_API_TOKEN,
+      }),
+    );
+  }
+
+  app.use(
+    '/api/emergency',
+    generalApiLimiter,
+    express.json({ limit: '64kb' }),
+    createEmergencyRouter({
+      emergencyService,
+      geminiService,
+      reportRateLimiter: emergencyReportLimiter,
+      aiRateLimiter: aiApiLimiter,
+    }),
+  );
+
   // Allow up to 8 MB JSON payloads specifically on /api/ai and /api/reports for compressed images & audio
   app.use('/api/ai', aiApiLimiter, express.json({ limit: '8mb' }), createAiRouter(geminiService));
   app.use(
@@ -96,6 +160,18 @@ export function createApp(options: CreateAppOptions): express.Express {
     aiApiLimiter,
     express.json({ limit: '8mb' }),
     createReportsRouter(geminiService, transitRepo),
+  );
+
+  app.use(
+    '/api/indoor',
+    generalApiLimiter,
+    express.json({ limit: '250kb' }),
+    createIndoorRouter({
+      repo: indoorRepo,
+      engine: indoorEngine,
+      geminiService,
+      aiRateLimiter: aiApiLimiter,
+    }),
   );
 
   // Standard 100kb payload limit for health, capabilities, stations, and journey routes
@@ -113,6 +189,7 @@ export function createApp(options: CreateAppOptions): express.Express {
     createTransitRouter({
       repo: transitRepo,
       routeEngine,
+      recoveryEngine,
       geminiService,
     }),
   );

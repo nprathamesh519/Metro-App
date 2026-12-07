@@ -5,10 +5,12 @@ import {
   ArrowUpDown,
   Bot,
   Camera,
+  Compass,
   CreditCard,
   Mic,
   RotateCcw,
   Route,
+  ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
   Square,
@@ -28,9 +30,9 @@ import { parseTripFromSpeech } from '@/utils/stationVoiceMatcher';
 
 export function HomePage() {
   const navigate = useNavigate();
-  const { preferences, t, journeyDraft, saveJourneyDraft } = usePreferences();
+  const { preferences, t, journeyDraft, savedJourneys, saveJourneyDraft } = usePreferences();
   const { isOnline, apiReachable, capabilities } = useCapabilities();
-  const { stations, reload: reloadStations } = useStations();
+  const { stations, dataFreshness, reload: reloadStations } = useStations();
   const speech = useSpeechSynthesis(preferences.language);
   const speechRec = useSpeechRecognition(preferences.language);
 
@@ -150,7 +152,7 @@ export function HomePage() {
         </div>
       )}
 
-      {(!isOnline || !apiReachable) && (
+      {(!isOnline || !apiReachable || dataFreshness === 'outdated') && (
         <OfflineJourneyCard onRetry={() => void reloadStations()} />
       )}
 
@@ -439,7 +441,51 @@ export function HomePage() {
             />
           </span>
         </Link>
+
+        <Link
+          to="/indoor-navigation"
+          className="group flex flex-col justify-between rounded-2xl border-2 border-[#7C3AED]/30 bg-white p-5 shadow-xs transition-colors hover:border-[#7C3AED]"
+        >
+          <div>
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#7C3AED]/12 text-[#6D28D9]">
+              <Compass className="h-6 w-6" aria-hidden="true" />
+            </span>
+            <h3 className="mt-3.5 text-lg font-bold text-slate-900">{t.nav.indoorNavigation}</h3>
+            <p className="mt-1 text-sm leading-relaxed text-slate-600">{t.indoorPage.subtitle}</p>
+          </div>
+          <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#6D28D9]">
+            <span>{t.nav.indoorNavigation}</span>
+            <ArrowRight
+              className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
+          </span>
+        </Link>
+
+        <Link
+          to="/emergency-assistance"
+          className="group flex flex-col justify-between rounded-2xl border-2 border-[#EA4335]/50 bg-[#EA4335]/5 p-5 shadow-xs transition-colors hover:border-[#EA4335]"
+        >
+          <div>
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EA4335]/15 text-[#991B1B]">
+              <ShieldAlert className="h-6 w-6" aria-hidden="true" />
+            </span>
+            <h3 className="mt-3.5 text-lg font-bold text-slate-900">{t.nav.emergencyAssistance}</h3>
+            <p className="mt-1 text-sm leading-relaxed text-slate-700">{t.emergencyPage.subtitle}</p>
+          </div>
+          <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#991B1B]">
+            <span>{t.nav.emergencyAssistance}</span>
+            <ArrowRight
+              className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
+          </span>
+        </Link>
       </div>
+
+      {isOnline && apiReachable && dataFreshness !== 'outdated' && savedJourneys.length > 0 && (
+        <OfflineJourneyCard onRetry={() => void reloadStations()} showAvailabilityGuide={false} />
+      )}
 
       {/* Simple Comfort & Safety Strip */}
       <div className="grid gap-4 md:grid-cols-2">

@@ -54,6 +54,7 @@ export function createAiRouter(geminiService: GeminiService): Router {
         geminiService.generateAssistantReply({
           message: validated.message,
           image: validated.image,
+          audio: validated.audio,
           context: validated.context as PassengerMobilityContext,
           history: validated.history,
           signal,

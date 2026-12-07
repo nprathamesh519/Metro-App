@@ -6,6 +6,7 @@ import {
   PASSENGER_PROFILES,
   SUPPORTED_LANGUAGES,
 } from './preferences.js';
+import { EMERGENCY_CATEGORY_IDS, EMERGENCY_SITUATION_IDS } from './emergency.js';
 
 export const ALLOWED_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 export const MAX_IMAGE_BYTES = 4 * 1024 * 1024; // 4 MB decoded limit
@@ -106,6 +107,14 @@ export const passengerMobilityContextSchema = z.object({
     simplifiedInstructions: z.boolean(),
     largeText: z.boolean(),
     voiceAssistance: z.boolean(),
+    wheelchairUser: z.boolean().optional().default(false),
+    extraTransferTime: z.boolean().optional().default(false),
+    staffAssistanceNeeded: z.boolean().optional().default(false),
+    highContrast: z.boolean().optional().default(false),
+    screenReaderFriendly: z.boolean().optional().default(false),
+    hearingImpaired: z.boolean().optional().default(false),
+    visualAlerts: z.boolean().optional().default(false),
+    speechRate: z.enum(['slow', 'normal', 'fast']).optional().default('normal'),
   }),
   journey: z.object({
     originId: z.string().trim().max(80).optional(),
@@ -127,14 +136,38 @@ export const journeyPlanRequestSchema = z.object({
       avoidStairs: z.boolean().optional(),
       preferStepFree: z.boolean().optional(),
       minimizeWalking: z.boolean().optional(),
+      wheelchairUser: z.boolean().optional(),
+      extraTransferTime: z.boolean().optional(),
+      staffAssistanceNeeded: z.boolean().optional(),
     })
     .optional(),
 });
 
+export const RECOVERY_SCENARIOS = [
+  'missed_train',
+  'wrong_train',
+  'wrong_direction',
+  'missed_interchange',
+  'missed_stop',
+  'wrong_station',
+  'destination_change',
+  'platform_confusion',
+  'accessible_alternative',
+  'wrong_route',
+  'disruption',
+  'other',
+] as const;
+
 export const journeyRecoverRequestSchema = z.object({
   currentStationId: z.string().trim().min(1, 'Current station ID is required.').max(80),
-  destinationId: z.string().trim().min(1, 'Destination station ID is required.').max(80),
-  scenario: z.enum(['missed_stop', 'wrong_route', 'disruption']).default('missed_stop'),
+  destinationId: z.string().trim().max(80).optional(),
+  originalOriginId: z.string().trim().max(80).optional(),
+  originalDestinationId: z.string().trim().max(80).optional(),
+  currentLineId: z.enum(['purple', 'aqua']).optional(),
+  travelDirection: z.string().trim().max(120).optional(),
+  lastKnownStationId: z.string().trim().max(80).optional(),
+  customNote: z.string().trim().max(400).optional(),
+  scenario: z.enum(RECOVERY_SCENARIOS).default('missed_stop'),
   context: passengerMobilityContextSchema.optional(),
 });
 
@@ -153,6 +186,7 @@ export const visionRequestSchema = z.object({
 export const assistantRequestSchema = z.object({
   message: z.string().trim().min(1, 'Please enter a question or message.').max(1500),
   image: imagePayloadSchema.optional(),
+  audio: audioPayloadSchema.optional(),
   context: passengerMobilityContextSchema,
   history: z.array(conversationTurnSchema).max(8).optional().default([]),
 });
@@ -161,6 +195,70 @@ export const evidenceItemSchema = z.object({
   category: z.enum(['VERIFIED', 'OBSERVED', 'UNCONFIRMED']),
   detail: z.string().trim().min(1).max(500),
   sourceRef: z.string().trim().max(200).optional(),
+});
+
+export const visionExtractedTextItemSchema = z.object({
+  originalText: z.string().trim().min(1).max(400),
+  detectedLanguage: z.string().trim().min(1).max(80),
+  translatedText: z.string().trim().min(1).max(500),
+  uncertain: z.boolean().default(false),
+  locationHint: z.string().trim().max(160).optional(),
+});
+
+export const visionDetectedSignSchema = z.object({
+  category: z.string().trim().min(1).max(80),
+  title: z.string().trim().min(1).max(160),
+  rawText: z.string().trim().max(400).default(''),
+  meaning: z.string().trim().min(1).max(400),
+});
+
+export const visionDetectedArrowSchema = z.object({
+  direction: z.enum(['left', 'right', 'straight', 'up', 'down', 'exit', 'platform', 'unclear']),
+  associatedText: z.string().trim().max(240).default(''),
+  evidence: z.string().trim().min(1).max(300),
+  clarity: z.enum(['clear', 'uncertain']).default('clear'),
+});
+
+export const visionDetectedFacilitySchema = z.object({
+  facilityType: z.enum([
+    'lift',
+    'escalator',
+    'staircase',
+    'exit',
+    'entrance',
+    'ticket_counter',
+    'help_desk',
+    'toilet',
+    'wheelchair_accessible',
+    'tactile_guidance',
+    'other',
+  ]),
+  name: z.string().trim().min(1).max(120),
+  recognitionStatus: z
+    .enum(['visually_observed', 'verified_station_data', 'not_confirmed'])
+    .default('visually_observed'),
+  visualEvidence: z.string().trim().min(1).max(300),
+  extractedSignText: z.string().trim().max(240).default(''),
+  explanation: z.string().trim().min(1).max(400),
+});
+
+export const visionPlatformInformationSchema = z.object({
+  detectedStationName: z.string().trim().max(120).nullable().default(null),
+  detectedLine: z.string().trim().max(120).nullable().default(null),
+  platformNumbers: z.array(z.string().trim().min(1).max(60)).max(8).default([]),
+  directionBoards: z.array(z.string().trim().min(1).max(200)).max(8).default([]),
+  datasetVerificationStatus: z
+    .enum(['verified_match', 'conflict_warning', 'unconfirmed', 'not_applicable'])
+    .default('not_applicable'),
+  datasetWarning: z.string().trim().max(400).nullable().default(null),
+});
+
+export const visionImageQualityReportSchema = z.object({
+  assessment: z
+    .enum(['clear', 'blurry', 'dark', 'overexposed', 'unreadable_text', 'unrelated_image'])
+    .default('clear'),
+  warnings: z.array(z.string().trim().min(1).max(300)).max(6).default([]),
+  suggestions: z.array(z.string().trim().min(1).max(300)).max(6).default([]),
 });
 
 export const structuredMobilityGuidanceSchema = z.object({
@@ -257,6 +355,163 @@ export const STRUCTURED_MOBILITY_GUIDANCE_JSON_SCHEMA = {
     requiresStaffConfirmation: {
       type: 'boolean',
       description: 'True when signage is unclear or when live station conditions/accessibility paths require staff confirmation.',
+    },
+  },
+} as const;
+
+export const structuredAssistantGuidanceSchema = structuredMobilityGuidanceSchema.extend({
+  understoodRequest: z.string().trim().max(400).default(''),
+});
+
+export const STRUCTURED_ASSISTANT_GUIDANCE_JSON_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: [...STRUCTURED_MOBILITY_GUIDANCE_JSON_SCHEMA.required, 'understoodRequest'],
+  properties: {
+    ...STRUCTURED_MOBILITY_GUIDANCE_JSON_SCHEMA.properties,
+    understoodRequest: {
+      type: 'string',
+      description: 'Concise 1-sentence paraphrase of what the passenger is asking for in their requested language.',
+    },
+  },
+} as const;
+
+export const structuredVisionGuidanceSchema = structuredMobilityGuidanceSchema.extend({
+  detectedLanguage: z.string().trim().max(80).default('Unknown'),
+  extractedText: z.array(visionExtractedTextItemSchema).max(20).default([]),
+  detectedSigns: z.array(visionDetectedSignSchema).max(12).default([]),
+  detectedArrows: z.array(visionDetectedArrowSchema).max(12).default([]),
+  detectedFacilities: z.array(visionDetectedFacilitySchema).max(12).default([]),
+  platformInformation: visionPlatformInformationSchema.default({
+    detectedStationName: null,
+    detectedLine: null,
+    platformNumbers: [],
+    directionBoards: [],
+    datasetVerificationStatus: 'not_applicable',
+    datasetWarning: null,
+  }),
+  imageQuality: visionImageQualityReportSchema.default({
+    assessment: 'clear',
+    warnings: [],
+    suggestions: [],
+  }),
+});
+
+export const STRUCTURED_VISION_GUIDANCE_JSON_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: [
+    ...STRUCTURED_MOBILITY_GUIDANCE_JSON_SCHEMA.required,
+    'detectedLanguage',
+    'extractedText',
+    'detectedSigns',
+    'detectedArrows',
+    'detectedFacilities',
+    'platformInformation',
+    'imageQuality',
+  ],
+  properties: {
+    ...STRUCTURED_MOBILITY_GUIDANCE_JSON_SCHEMA.properties,
+    detectedLanguage: {
+      type: 'string',
+      description: 'Primary language(s) detected on visible signage (e.g., English, Marathi, Hindi, English + Marathi, or Unclear).',
+    },
+    extractedText: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['originalText', 'detectedLanguage', 'translatedText', 'uncertain'],
+        properties: {
+          originalText: { type: 'string', description: 'Exact visible text preserved in original script (English, Marathi, or Hindi).' },
+          detectedLanguage: { type: 'string' },
+          translatedText: { type: 'string', description: 'Accurate translation in the passenger requested language.' },
+          uncertain: { type: 'boolean', description: 'True when characters are blurry, cut off, rotated, or partially obscured.' },
+          locationHint: { type: 'string' },
+        },
+      },
+    },
+    detectedSigns: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['category', 'title', 'rawText', 'meaning'],
+        properties: {
+          category: { type: 'string' },
+          title: { type: 'string' },
+          rawText: { type: 'string' },
+          meaning: { type: 'string' },
+        },
+      },
+    },
+    detectedArrows: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['direction', 'associatedText', 'evidence', 'clarity'],
+        properties: {
+          direction: { type: 'string', enum: ['left', 'right', 'straight', 'up', 'down', 'exit', 'platform', 'unclear'] },
+          associatedText: { type: 'string' },
+          evidence: { type: 'string' },
+          clarity: { type: 'string', enum: ['clear', 'uncertain'] },
+        },
+      },
+    },
+    detectedFacilities: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['facilityType', 'name', 'recognitionStatus', 'visualEvidence', 'extractedSignText', 'explanation'],
+        properties: {
+          facilityType: {
+            type: 'string',
+            enum: [
+              'lift',
+              'escalator',
+              'staircase',
+              'exit',
+              'entrance',
+              'ticket_counter',
+              'help_desk',
+              'toilet',
+              'wheelchair_accessible',
+              'tactile_guidance',
+              'other',
+            ],
+          },
+          name: { type: 'string' },
+          recognitionStatus: { type: 'string', enum: ['visually_observed', 'verified_station_data', 'not_confirmed'] },
+          visualEvidence: { type: 'string' },
+          extractedSignText: { type: 'string' },
+          explanation: { type: 'string' },
+        },
+      },
+    },
+    platformInformation: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['detectedStationName', 'detectedLine', 'platformNumbers', 'directionBoards', 'datasetVerificationStatus', 'datasetWarning'],
+      properties: {
+        detectedStationName: { type: ['string', 'null'] },
+        detectedLine: { type: ['string', 'null'] },
+        platformNumbers: { type: 'array', items: { type: 'string' } },
+        directionBoards: { type: 'array', items: { type: 'string' } },
+        datasetVerificationStatus: { type: 'string', enum: ['verified_match', 'conflict_warning', 'unconfirmed', 'not_applicable'] },
+        datasetWarning: { type: ['string', 'null'] },
+      },
+    },
+    imageQuality: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['assessment', 'warnings', 'suggestions'],
+      properties: {
+        assessment: { type: 'string', enum: ['clear', 'blurry', 'dark', 'overexposed', 'unreadable_text', 'unrelated_image'] },
+        warnings: { type: 'array', items: { type: 'string' } },
+        suggestions: { type: 'array', items: { type: 'string' } },
+      },
     },
   },
 } as const;
@@ -465,6 +720,53 @@ export const ISSUE_REPORT_MODEL_JSON_SCHEMA = {
       items: { type: 'string' },
       minItems: 1,
       description: 'Details not visible in the photo (cause, duration, alternate pathway availability, official ticket IDs).',
+    },
+  },
+} as const;
+
+export const emergencyAssistRequestSchema = z.object({
+  message: z.string().trim().min(1).max(800),
+  categoryHint: z.enum(EMERGENCY_CATEGORY_IDS).optional(),
+  stationId: z.string().trim().max(80).optional(),
+  unknownStation: z.boolean().optional().default(false),
+  language: z.enum(['en', 'mr', 'hi']).default('en'),
+  context: passengerMobilityContextSchema.optional(),
+});
+
+export const emergencyReportRequestSchema = z.object({
+  category: z.enum(EMERGENCY_CATEGORY_IDS),
+  situation: z.enum(EMERGENCY_SITUATION_IDS).optional(),
+  stationId: z.string().trim().max(80).optional(),
+  unknownStation: z.boolean().optional().default(false),
+  description: z.string().trim().max(600).optional(),
+  immediateAssistanceRequired: z.boolean().default(true),
+  optionalContact: z.string().trim().max(80).optional(),
+  language: z.enum(['en', 'mr', 'hi']).default('en'),
+});
+
+export const emergencyAssistModelOutputSchema = z.object({
+  situationId: z.enum(EMERGENCY_SITUATION_IDS),
+  briefCalmSummary: z.string().trim().min(1).max(500),
+  clarificationQuestion: z.string().trim().max(260).nullable(),
+});
+
+export const EMERGENCY_ASSIST_MODEL_JSON_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['situationId', 'briefCalmSummary', 'clarificationQuestion'],
+  properties: {
+    situationId: {
+      type: 'string',
+      enum: EMERGENCY_SITUATION_IDS,
+    },
+    briefCalmSummary: {
+      type: 'string',
+      description:
+        'Brief calm reassurance and instruction in the passenger language prioritizing human station staff and official emergency services (112). Never invent phone numbers, station rooms, evacuation routes, or medical diagnosis.',
+    },
+    clarificationQuestion: {
+      type: ['string', 'null'],
+      description: 'At most one essential short question (or null if immediate steps suffice).',
     },
   },
 } as const;

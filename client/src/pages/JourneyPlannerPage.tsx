@@ -17,13 +17,28 @@ import { OfflineJourneyCard } from '@/components/OfflineJourneyCard';
 import { RouteVisualization } from '@/components/RouteVisualization';
 import { StationSearchSelect } from '@/components/StationSearchSelect';
 import { useCapabilities } from '@/context/CapabilitiesContext';
+import { calculateOfflineRoute } from '@/utils/offlineRouteEngine';
 
 export function JourneyPlannerPage() {
   const [searchParams] = useSearchParams();
-  const { preferences, journeyDraft, saveSuccessfulJourneyPlan, startJourney, updateCurrentStation, t } =
-    usePreferences();
+  const {
+    preferences,
+    journeyDraft,
+    saveSuccessfulJourneyPlan,
+    saveNamedJourney,
+    startJourney,
+    updateCurrentStation,
+    t,
+  } = usePreferences();
   const { isOnline, apiReachable } = useCapabilities();
-  const { stations, loading: stationsLoading, error: stationsError, reload: reloadStations } = useStations();
+  const {
+    stations,
+    lines,
+    datasetMeta,
+    loading: stationsLoading,
+    error: stationsError,
+    reload: reloadStations,
+  } = useStations();
 
   const paramFrom = searchParams.get('from') ?? '';
   const paramTo = searchParams.get('to') ?? '';
@@ -36,6 +51,49 @@ export function JourneyPlannerPage() {
   const [planning, setPlanning] = useState(false);
   const [planError, setPlanError] = useState<string | null>(null);
   const [startedBanner, setStartedBanner] = useState(false);
+  const [savedNamedBanner, setSavedNamedBanner] = useState(false);
+  const [offlineCalculated, setOfflineCalculated] = useState(false);
+
+  const runOfflineFallback = useCallback(
+    (fromId: string, toId: string): boolean => {
+      if (stations.length === 0 || lines.length === 0) {
+        return false;
+      }
+      const localRoute = calculateOfflineRoute({
+        lines,
+        stations,
+        datasetMeta,
+        originId: fromId,
+        destinationId: toId,
+        preferences: {
+          avoidStairs: preferences.avoidStairs,
+          preferStepFree: preferences.preferStepFree,
+          minimizeWalking: preferences.minimizeWalking,
+          wheelchairUser: Boolean(preferences.wheelchairUser),
+          extraTransferTime: Boolean(preferences.extraTransferTime),
+          staffAssistanceNeeded: Boolean(preferences.staffAssistanceNeeded),
+        },
+      });
+      setRoute(localRoute);
+      setOfflineCalculated(true);
+      if (localRoute.reachable) {
+        saveSuccessfulJourneyPlan(localRoute);
+      }
+      return true;
+    },
+    [
+      datasetMeta,
+      lines,
+      preferences.avoidStairs,
+      preferences.extraTransferTime,
+      preferences.minimizeWalking,
+      preferences.preferStepFree,
+      preferences.staffAssistanceNeeded,
+      preferences.wheelchairUser,
+      saveSuccessfulJourneyPlan,
+      stations,
+    ],
+  );
 
   const runPlan = useCallback(
     async (fromId: string, toId: string) => {
@@ -45,6 +103,17 @@ export function JourneyPlannerPage() {
       setPlanning(true);
       setPlanError(null);
       setStartedBanner(false);
+      setSavedNamedBanner(false);
+      setOfflineCalculated(false);
+
+      if (!isOnline) {
+        const solvedLocally = runOfflineFallback(fromId, toId);
+        if (!solvedLocally) {
+          setPlanError('Unable to calculate route offline because no cached station data was found.');
+        }
+        setPlanning(false);
+        return;
+      }
 
       try {
         const res = await fetch('/api/journey/plan', {
@@ -57,11 +126,17 @@ export function JourneyPlannerPage() {
               avoidStairs: preferences.avoidStairs,
               preferStepFree: preferences.preferStepFree,
               minimizeWalking: preferences.minimizeWalking,
+              wheelchairUser: Boolean(preferences.wheelchairUser),
+              extraTransferTime: Boolean(preferences.extraTransferTime),
+              staffAssistanceNeeded: Boolean(preferences.staffAssistanceNeeded),
             },
           }),
         });
         const body = (await res.json()) as JourneyPlanResponse & { error?: { message?: string } };
         if (!res.ok) {
+          if (res.status >= 500 && runOfflineFallback(fromId, toId)) {
+            return;
+          }
           throw new Error(body.error?.message || `Route planning failed (${res.status})`);
         }
         setRoute(body.route);
@@ -69,15 +144,22 @@ export function JourneyPlannerPage() {
           saveSuccessfulJourneyPlan(body.route);
         }
       } catch (err) {
-        setPlanError(err instanceof Error ? err.message : 'Unable to calculate route.');
+        if (!runOfflineFallback(fromId, toId)) {
+          setPlanError(err instanceof Error ? err.message : 'Unable to calculate route.');
+        }
       } finally {
         setPlanning(false);
       }
     },
     [
+      isOnline,
       preferences.avoidStairs,
+      preferences.extraTransferTime,
       preferences.minimizeWalking,
       preferences.preferStepFree,
+      preferences.staffAssistanceNeeded,
+      preferences.wheelchairUser,
+      runOfflineFallback,
       saveSuccessfulJourneyPlan,
     ],
   );
@@ -172,7 +254,7 @@ export function JourneyPlannerPage() {
 
             <button
               type="submit"
-              disabled={!isOnline || !originId || !destinationId || stationsLoading || planning}
+              disabled={!originId || !destinationId || (stationsLoading && stations.length === 0) || planning}
               className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#0F766E] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0D655E] disabled:opacity-50"
             >
               {planning ? (
@@ -188,17 +270,49 @@ export function JourneyPlannerPage() {
             </button>
 
             {route && route.reachable && (
-              <button
-                type="button"
-                onClick={handleStartJourney}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#4285F4] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-600"
-              >
-                <Play className="h-4 w-4" aria-hidden="true" />
-                <span>{t.journeyPlannerPage.startJourneyBtn}</span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={handleStartJourney}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#4285F4] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-600"
+                >
+                  <Play className="h-4 w-4" aria-hidden="true" />
+                  <span>{t.journeyPlannerPage.startJourneyBtn}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    saveNamedJourney(route);
+                    setSavedNamedBanner(true);
+                  }}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#0F766E]/35 bg-[#0F766E]/8 px-4 py-2 text-sm font-semibold text-[#0F766E] hover:bg-[#0F766E]/15"
+                >
+                  <span>{t.journeyPlannerPage.saveNamedTripBtn}</span>
+                </button>
+              </>
             )}
           </div>
         </form>
+
+        {offlineCalculated && (
+          <div
+            role="status"
+            className="mt-4 flex items-start gap-2 rounded-xl border border-[#FBBC05]/50 bg-[#FBBC05]/14 px-3.5 py-2.5 text-xs font-medium text-[#713F12]"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{t.journeyPlannerPage.offlineCalculatedNotice}</span>
+          </div>
+        )}
+
+        {savedNamedBanner && (
+          <div
+            role="status"
+            className="mt-3 flex items-center gap-2 rounded-xl border border-[#34A853]/35 bg-[#34A853]/10 px-3.5 py-2.5 text-sm font-medium text-[#166534]"
+          >
+            <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{t.journeyPlannerPage.savedNamedTripBanner}</span>
+          </div>
+        )}
 
         {startedBanner && (
           <div

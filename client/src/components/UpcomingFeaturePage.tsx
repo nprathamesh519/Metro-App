@@ -14,7 +14,9 @@ type UpcomingFeatureId = Exclude<
   | 'visualNavigator'
   | 'aiAssistant'
   | 'journeyPlanner'
+  | 'indoorNavigation'
   | 'journeyRecovery'
+  | 'emergencyAssistance'
 >;
 
 interface UpcomingFeaturePageProps {

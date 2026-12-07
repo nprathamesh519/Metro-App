@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Camera, RefreshCw, Upload, X } from 'lucide-react';
+import { Camera, Check, RefreshCw, RotateCcw, Upload, X } from 'lucide-react';
 import { usePreferences } from '@/context/PreferencesContext';
 
 interface CameraCaptureModalProps {
@@ -23,6 +23,10 @@ export function CameraCaptureModal({
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [streamReady, setStreamReady] = useState(false);
+  const [capturedPreview, setCapturedPreview] = useState<{
+    file: File;
+    url: string;
+  } | null>(null);
 
   const stopStream = useCallback(() => {
     if (streamRef.current) {
@@ -34,10 +38,22 @@ export function CameraCaptureModal({
     setStreamReady(false);
   }, []);
 
+  const clearCapturedPreview = useCallback(() => {
+    setCapturedPreview((prev) => {
+      if (prev?.url) {
+        URL.revokeObjectURL(prev.url);
+      }
+      return null;
+    });
+  }, []);
+
   useEffect(() => {
-    if (!open) {
+    if (!open || capturedPreview) {
       stopStream();
-      setError(null);
+      if (!open) {
+        setError(null);
+        clearCapturedPreview();
+      }
       return;
     }
 
@@ -99,6 +115,8 @@ export function CameraCaptureModal({
       stopStream();
     };
   }, [
+    capturedPreview,
+    clearCapturedPreview,
     facingMode,
     open,
     stopStream,
@@ -147,13 +165,27 @@ export function CameraCaptureModal({
         const file = new File([blob], `camera-capture-${Date.now()}.jpg`, {
           type: 'image/jpeg',
         });
+        const url = URL.createObjectURL(blob);
         stopStream();
-        onCaptureFile(file);
-        onClose();
+        setCapturedPreview({ file, url });
       },
       'image/jpeg',
-      0.9,
+      0.92,
     );
+  };
+
+  const handleUseCapturedPhoto = () => {
+    if (!capturedPreview) {
+      return;
+    }
+    const { file } = capturedPreview;
+    clearCapturedPreview();
+    onCaptureFile(file);
+    onClose();
+  };
+
+  const handleRetake = () => {
+    clearCapturedPreview();
   };
 
   return (
@@ -177,7 +209,37 @@ export function CameraCaptureModal({
         </div>
 
         <div className="p-4 sm:p-5">
-          {error ? (
+          {capturedPreview ? (
+            <div className="space-y-4">
+              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-950">
+                <img
+                  src={capturedPreview.url}
+                  alt={t.visualNavigatorPage.previewAlt}
+                  className="max-h-[55vh] w-full object-contain"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleRetake}
+                  className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                >
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                  <span>{t.cameraModal.retakeBtn}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleUseCapturedPhoto}
+                  className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#7C3AED] px-6 py-2.5 text-base font-bold text-white hover:bg-[#6D28D9] sm:flex-none"
+                >
+                  <Check className="h-5 w-5" aria-hidden="true" />
+                  <span>{t.cameraModal.usePhotoBtn}</span>
+                </button>
+              </div>
+            </div>
+          ) : error ? (
             <div className="space-y-4 rounded-2xl border border-[#EA4335]/35 bg-[#EA4335]/10 p-5 text-center">
               <p className="text-sm font-semibold text-[#991B1B]">{error}</p>
               <button
@@ -186,7 +248,7 @@ export function CameraCaptureModal({
                   onClose();
                   onFallbackFilePicker();
                 }}
-                className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#0F766E] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#0D655E]"
+                className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#7C3AED] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#6D28D9]"
               >
                 <Upload className="h-4 w-4" aria-hidden="true" />
                 <span>{t.cameraModal.useFileFallbackBtn}</span>
@@ -202,6 +264,12 @@ export function CameraCaptureModal({
                   muted
                   className="max-h-[55vh] w-full object-contain"
                 />
+                {streamReady && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-6 rounded-2xl border-2 border-dashed border-white/50"
+                  />
+                )}
                 {starting && !streamReady && (
                   <div className="absolute inset-0 flex items-center justify-center bg-slate-950/70 text-sm font-semibold text-white">
                     {t.cameraModal.startingCamera}
@@ -210,22 +278,36 @@ export function CameraCaptureModal({
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2.5">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setFacingMode((prev) => (prev === 'environment' ? 'user' : 'environment'))
-                  }
-                  className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50"
-                >
-                  <RefreshCw className="h-4 w-4" aria-hidden="true" />
-                  <span>{t.cameraModal.switchCameraBtn}</span>
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFacingMode((prev) => (prev === 'environment' ? 'user' : 'environment'))
+                    }
+                    className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                  >
+                    <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                    <span>{t.cameraModal.switchCameraBtn}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onFallbackFilePicker();
+                    }}
+                    className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                  >
+                    <Upload className="h-4 w-4" aria-hidden="true" />
+                    <span>{t.cameraModal.galleryBtn}</span>
+                  </button>
+                </div>
 
                 <button
                   type="button"
                   disabled={!streamReady}
                   onClick={handleCapturePhoto}
-                  className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-6 py-2.5 text-base font-bold text-white hover:bg-[#0D655E] disabled:opacity-50 sm:flex-none"
+                  className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#7C3AED] px-6 py-2.5 text-base font-bold text-white hover:bg-[#6D28D9] disabled:opacity-50 sm:flex-none"
                 >
                   <Camera className="h-5 w-5" aria-hidden="true" />
                   <span>{t.cameraModal.captureBtn}</span>

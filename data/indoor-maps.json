@@ -1,0 +1,2154 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "pune-metro:indoor-maps-v1",
+  "policy": "Verified Pune Metro network metadata and documented accessibility provisions only. No fabricated indoor layouts, node coordinates, distances, or QR codes are populated.",
+  "stations": [
+    {
+      "stationId": "pcmc-bhavan",
+      "stationName": "PCMC Bhavan",
+      "lines": [
+        "purple"
+      ],
+      "operationalStatus": "operational",
+      "mapAvailability": "unavailable",
+      "unavailableReason": "Verified floor-by-floor indoor layout, gate positions, platform locations, and indoor coordinates for PCMC Bhavan are not yet published in the verified Pune Metro dataset.",
+      "floors": [],
+      "locations": [],
+      "facilities": [
+        {
+          "facilityId": "lift",
+          "name": "Lift / Elevator",
+          "type": "lift",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "ramp",
+          "name": "Access Ramp / Step-Free Entry",
+          "type": "ramp",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "tactile",
+          "name": "Tactile Pathways",
+          "type": "corridor",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "toilet",
+          "name": "Accessible Restroom",
+          "type": "toilet",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "audio",
+          "name": "Audio Announcements",
+          "type": "help_desk",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        }
+      ],
+      "navigationNodes": [],
+      "navigationEdges": [],
+      "qrStartPoints": [],
+      "accessibilityProperties": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveLiftStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      },
+      "sourceReference": "pune-metro:station:pcmc-bhavan",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05"
+    },
+    {
+      "stationId": "sant-tukaram-nagar",
+      "stationName": "Sant Tukaram Nagar",
+      "lines": [
+        "purple"
+      ],
+      "operationalStatus": "operational",
+      "mapAvailability": "unavailable",
+      "unavailableReason": "Verified floor-by-floor indoor layout, gate positions, platform locations, and indoor coordinates for Sant Tukaram Nagar are not yet published in the verified Pune Metro dataset.",
+      "floors": [],
+      "locations": [],
+      "facilities": [
+        {
+          "facilityId": "lift",
+          "name": "Lift / Elevator",
+          "type": "lift",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "ramp",
+          "name": "Access Ramp / Step-Free Entry",
+          "type": "ramp",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "tactile",
+          "name": "Tactile Pathways",
+          "type": "corridor",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "toilet",
+          "name": "Accessible Restroom",
+          "type": "toilet",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "audio",
+          "name": "Audio Announcements",
+          "type": "help_desk",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        }
+      ],
+      "navigationNodes": [],
+      "navigationEdges": [],
+      "qrStartPoints": [],
+      "accessibilityProperties": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveLiftStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      },
+      "sourceReference": "pune-metro:station:sant-tukaram-nagar",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05"
+    },
+    {
+      "stationId": "bhosari",
+      "stationName": "Bhosari (Nashik Phata)",
+      "lines": [
+        "purple"
+      ],
+      "operationalStatus": "operational",
+      "mapAvailability": "unavailable",
+      "unavailableReason": "Verified floor-by-floor indoor layout, gate positions, platform locations, and indoor coordinates for Bhosari (Nashik Phata) are not yet published in the verified Pune Metro dataset.",
+      "floors": [],
+      "locations": [],
+      "facilities": [
+        {
+          "facilityId": "lift",
+          "name": "Lift / Elevator",
+          "type": "lift",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "ramp",
+          "name": "Access Ramp / Step-Free Entry",
+          "type": "ramp",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "tactile",
+          "name": "Tactile Pathways",
+          "type": "corridor",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "toilet",
+          "name": "Accessible Restroom",
+          "type": "toilet",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "audio",
+          "name": "Audio Announcements",
+          "type": "help_desk",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        }
+      ],
+      "navigationNodes": [],
+      "navigationEdges": [],
+      "qrStartPoints": [],
+      "accessibilityProperties": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveLiftStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      },
+      "sourceReference": "pune-metro:station:bhosari",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05"
+    },
+    {
+      "stationId": "kasarwadi",
+      "stationName": "Kasarwadi",
+      "lines": [
+        "purple"
+      ],
+      "operationalStatus": "operational",
+      "mapAvailability": "unavailable",
+      "unavailableReason": "Verified floor-by-floor indoor layout, gate positions, platform locations, and indoor coordinates for Kasarwadi are not yet published in the verified Pune Metro dataset.",
+      "floors": [],
+      "locations": [],
+      "facilities": [
+        {
+          "facilityId": "lift",
+          "name": "Lift / Elevator",
+          "type": "lift",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "ramp",
+          "name": "Access Ramp / Step-Free Entry",
+          "type": "ramp",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "tactile",
+          "name": "Tactile Pathways",
+          "type": "corridor",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "toilet",
+          "name": "Accessible Restroom",
+          "type": "toilet",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "audio",
+          "name": "Audio Announcements",
+          "type": "help_desk",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        }
+      ],
+      "navigationNodes": [],
+      "navigationEdges": [],
+      "qrStartPoints": [],
+      "accessibilityProperties": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveLiftStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      },
+      "sourceReference": "pune-metro:station:kasarwadi",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05"
+    },
+    {
+      "stationId": "phugewadi",
+      "stationName": "Phugewadi",
+      "lines": [
+        "purple"
+      ],
+      "operationalStatus": "operational",
+      "mapAvailability": "unavailable",
+      "unavailableReason": "Verified floor-by-floor indoor layout, gate positions, platform locations, and indoor coordinates for Phugewadi are not yet published in the verified Pune Metro dataset.",
+      "floors": [],
+      "locations": [],
+      "facilities": [
+        {
+          "facilityId": "lift",
+          "name": "Lift / Elevator",
+          "type": "lift",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "ramp",
+          "name": "Access Ramp / Step-Free Entry",
+          "type": "ramp",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "tactile",
+          "name": "Tactile Pathways",
+          "type": "corridor",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "toilet",
+          "name": "Accessible Restroom",
+          "type": "toilet",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "audio",
+          "name": "Audio Announcements",
+          "type": "help_desk",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        }
+      ],
+      "navigationNodes": [],
+      "navigationEdges": [],
+      "qrStartPoints": [],
+      "accessibilityProperties": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveLiftStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      },
+      "sourceReference": "pune-metro:station:phugewadi",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05"
+    },
+    {
+      "stationId": "dapodi",
+      "stationName": "Dapodi",
+      "lines": [
+        "purple"
+      ],
+      "operationalStatus": "operational",
+      "mapAvailability": "unavailable",
+      "unavailableReason": "Verified floor-by-floor indoor layout, gate positions, platform locations, and indoor coordinates for Dapodi are not yet published in the verified Pune Metro dataset.",
+      "floors": [],
+      "locations": [],
+      "facilities": [
+        {
+          "facilityId": "lift",
+          "name": "Lift / Elevator",
+          "type": "lift",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "ramp",
+          "name": "Access Ramp / Step-Free Entry",
+          "type": "ramp",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "tactile",
+          "name": "Tactile Pathways",
+          "type": "corridor",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "toilet",
+          "name": "Accessible Restroom",
+          "type": "toilet",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "audio",
+          "name": "Audio Announcements",
+          "type": "help_desk",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        }
+      ],
+      "navigationNodes": [],
+      "navigationEdges": [],
+      "qrStartPoints": [],
+      "accessibilityProperties": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveLiftStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      },
+      "sourceReference": "pune-metro:station:dapodi",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05"
+    },
+    {
+      "stationId": "bopodi",
+      "stationName": "Bopodi",
+      "lines": [
+        "purple"
+      ],
+      "operationalStatus": "operational",
+      "mapAvailability": "unavailable",
+      "unavailableReason": "Verified floor-by-floor indoor layout, gate positions, platform locations, and indoor coordinates for Bopodi are not yet published in the verified Pune Metro dataset.",
+      "floors": [],
+      "locations": [],
+      "facilities": [
+        {
+          "facilityId": "lift",
+          "name": "Lift / Elevator",
+          "type": "lift",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "ramp",
+          "name": "Access Ramp / Step-Free Entry",
+          "type": "ramp",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "tactile",
+          "name": "Tactile Pathways",
+          "type": "corridor",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "toilet",
+          "name": "Accessible Restroom",
+          "type": "toilet",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "audio",
+          "name": "Audio Announcements",
+          "type": "help_desk",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        }
+      ],
+      "navigationNodes": [],
+      "navigationEdges": [],
+      "qrStartPoints": [],
+      "accessibilityProperties": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveLiftStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      },
+      "sourceReference": "pune-metro:station:bopodi",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05"
+    },
+    {
+      "stationId": "khadki",
+      "stationName": "Khadki",
+      "lines": [
+        "purple"
+      ],
+      "operationalStatus": "operational",
+      "mapAvailability": "unavailable",
+      "unavailableReason": "Verified floor-by-floor indoor layout, gate positions, platform locations, and indoor coordinates for Khadki are not yet published in the verified Pune Metro dataset.",
+      "floors": [],
+      "locations": [],
+      "facilities": [
+        {
+          "facilityId": "lift",
+          "name": "Lift / Elevator",
+          "type": "lift",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Opened for passenger service in June 2025; standard network accessibility provisions documented, live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "ramp",
+          "name": "Access Ramp / Step-Free Entry",
+          "type": "ramp",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Opened for passenger service in June 2025; standard network accessibility provisions documented, live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "tactile",
+          "name": "Tactile Pathways",
+          "type": "corridor",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Opened for passenger service in June 2025; standard network accessibility provisions documented, live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "toilet",
+          "name": "Accessible Restroom",
+          "type": "toilet",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Opened for passenger service in June 2025; standard network accessibility provisions documented, live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "audio",
+          "name": "Audio Announcements",
+          "type": "help_desk",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Opened for passenger service in June 2025; standard network accessibility provisions documented, live lift status requires station confirmation."
+        }
+      ],
+      "navigationNodes": [],
+      "navigationEdges": [],
+      "qrStartPoints": [],
+      "accessibilityProperties": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveLiftStatus": "unknown_requires_confirmation",
+        "note": "Opened for passenger service in June 2025; standard network accessibility provisions documented, live lift status requires station confirmation."
+      },
+      "sourceReference": "pune-metro:station:khadki",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05"
+    },
+    {
+      "stationId": "range-hill",
+      "stationName": "Range Hill",
+      "lines": [
+        "purple"
+      ],
+      "operationalStatus": "non_operational",
+      "mapAvailability": "unavailable",
+      "unavailableReason": "Range Hill is currently documented as non-operational; indoor navigation and map data are unavailable.",
+      "floors": [],
+      "locations": [],
+      "facilities": [
+        {
+          "facilityId": "lift",
+          "name": "Lift / Elevator",
+          "type": "lift",
+          "floorId": null,
+          "documentedAvailable": null,
+          "liveOperationalStatus": "unavailable_station_not_operational",
+          "note": "Accessibility facility readiness cannot be confirmed because Range Hill station is not yet operational."
+        },
+        {
+          "facilityId": "ramp",
+          "name": "Access Ramp / Step-Free Entry",
+          "type": "ramp",
+          "floorId": null,
+          "documentedAvailable": null,
+          "liveOperationalStatus": "unavailable_station_not_operational",
+          "note": "Accessibility facility readiness cannot be confirmed because Range Hill station is not yet operational."
+        },
+        {
+          "facilityId": "tactile",
+          "name": "Tactile Pathways",
+          "type": "corridor",
+          "floorId": null,
+          "documentedAvailable": null,
+          "liveOperationalStatus": "unavailable_station_not_operational",
+          "note": "Accessibility facility readiness cannot be confirmed because Range Hill station is not yet operational."
+        },
+        {
+          "facilityId": "toilet",
+          "name": "Accessible Restroom",
+          "type": "toilet",
+          "floorId": null,
+          "documentedAvailable": null,
+          "liveOperationalStatus": "unavailable_station_not_operational",
+          "note": "Accessibility facility readiness cannot be confirmed because Range Hill station is not yet operational."
+        },
+        {
+          "facilityId": "audio",
+          "name": "Audio Announcements",
+          "type": "help_desk",
+          "floorId": null,
+          "documentedAvailable": null,
+          "liveOperationalStatus": "unavailable_station_not_operational",
+          "note": "Accessibility facility readiness cannot be confirmed because Range Hill station is not yet operational."
+        }
+      ],
+      "navigationNodes": [],
+      "navigationEdges": [],
+      "qrStartPoints": [],
+      "accessibilityProperties": {
+        "liftsDocumented": null,
+        "rampsDocumented": null,
+        "tactilePathwaysDocumented": null,
+        "accessibleRestroomsDocumented": null,
+        "audioAnnouncementsDocumented": null,
+        "liveLiftStatus": "unavailable_station_not_operational",
+        "note": "Accessibility facility readiness cannot be confirmed because Range Hill station is not yet operational."
+      },
+      "sourceReference": "pune-metro:station:range-hill",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05"
+    },
+    {
+      "stationId": "shivaji-nagar",
+      "stationName": "Shivaji Nagar",
+      "lines": [
+        "purple"
+      ],
+      "operationalStatus": "operational",
+      "mapAvailability": "unavailable",
+      "unavailableReason": "Verified floor-by-floor indoor layout, gate positions, platform locations, and indoor coordinates for Shivaji Nagar are not yet published in the verified Pune Metro dataset.",
+      "floors": [],
+      "locations": [],
+      "facilities": [
+        {
+          "facilityId": "lift",
+          "name": "Lift / Elevator",
+          "type": "lift",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Underground station with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "ramp",
+          "name": "Access Ramp / Step-Free Entry",
+          "type": "ramp",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Underground station with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "tactile",
+          "name": "Tactile Pathways",
+          "type": "corridor",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Underground station with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "toilet",
+          "name": "Accessible Restroom",
+          "type": "toilet",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Underground station with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "audio",
+          "name": "Audio Announcements",
+          "type": "help_desk",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Underground station with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+        }
+      ],
+      "navigationNodes": [],
+      "navigationEdges": [],
+      "qrStartPoints": [],
+      "accessibilityProperties": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveLiftStatus": "unknown_requires_confirmation",
+        "note": "Underground station with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+      },
+      "sourceReference": "pune-metro:station:shivaji-nagar",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05"
+    },
+    {
+      "stationId": "district-court",
+      "stationName": "District Court",
+      "lines": [
+        "purple",
+        "aqua"
+      ],
+      "operationalStatus": "operational",
+      "mapAvailability": "unavailable",
+      "unavailableReason": "Verified floor-by-floor indoor layout, gate positions, platform locations, and indoor coordinates for District Court are not yet published in the verified Pune Metro dataset.",
+      "floors": [],
+      "locations": [],
+      "facilities": [
+        {
+          "facilityId": "lift",
+          "name": "Lift / Elevator",
+          "type": "lift",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Primary interchange hub between Purple Line and Aqua Line via connecting subways/bridges; live lift and escalator status during interchange requires confirmation at the station."
+        },
+        {
+          "facilityId": "ramp",
+          "name": "Access Ramp / Step-Free Entry",
+          "type": "ramp",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Primary interchange hub between Purple Line and Aqua Line via connecting subways/bridges; live lift and escalator status during interchange requires confirmation at the station."
+        },
+        {
+          "facilityId": "tactile",
+          "name": "Tactile Pathways",
+          "type": "corridor",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Primary interchange hub between Purple Line and Aqua Line via connecting subways/bridges; live lift and escalator status during interchange requires confirmation at the station."
+        },
+        {
+          "facilityId": "toilet",
+          "name": "Accessible Restroom",
+          "type": "toilet",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Primary interchange hub between Purple Line and Aqua Line via connecting subways/bridges; live lift and escalator status during interchange requires confirmation at the station."
+        },
+        {
+          "facilityId": "audio",
+          "name": "Audio Announcements",
+          "type": "help_desk",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Primary interchange hub between Purple Line and Aqua Line via connecting subways/bridges; live lift and escalator status during interchange requires confirmation at the station."
+        }
+      ],
+      "navigationNodes": [],
+      "navigationEdges": [],
+      "qrStartPoints": [],
+      "accessibilityProperties": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveLiftStatus": "unknown_requires_confirmation",
+        "note": "Primary interchange hub between Purple Line and Aqua Line via connecting subways/bridges; live lift and escalator status during interchange requires confirmation at the station."
+      },
+      "sourceReference": "pune-metro:station:district-court",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05"
+    },
+    {
+      "stationId": "kasba-peth",
+      "stationName": "Kasba Peth (Budhwar Peth)",
+      "lines": [
+        "purple"
+      ],
+      "operationalStatus": "operational",
+      "mapAvailability": "unavailable",
+      "unavailableReason": "Verified floor-by-floor indoor layout, gate positions, platform locations, and indoor coordinates for Kasba Peth (Budhwar Peth) are not yet published in the verified Pune Metro dataset.",
+      "floors": [],
+      "locations": [],
+      "facilities": [
+        {
+          "facilityId": "lift",
+          "name": "Lift / Elevator",
+          "type": "lift",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Underground station with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "ramp",
+          "name": "Access Ramp / Step-Free Entry",
+          "type": "ramp",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Underground station with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "tactile",
+          "name": "Tactile Pathways",
+          "type": "corridor",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Underground station with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "toilet",
+          "name": "Accessible Restroom",
+          "type": "toilet",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Underground station with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "audio",
+          "name": "Audio Announcements",
+          "type": "help_desk",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Underground station with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+        }
+      ],
+      "navigationNodes": [],
+      "navigationEdges": [],
+      "qrStartPoints": [],
+      "accessibilityProperties": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveLiftStatus": "unknown_requires_confirmation",
+        "note": "Underground station with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+      },
+      "sourceReference": "pune-metro:station:kasba-peth",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05"
+    },
+    {
+      "stationId": "mandai",
+      "stationName": "Mandai",
+      "lines": [
+        "purple"
+      ],
+      "operationalStatus": "operational",
+      "mapAvailability": "unavailable",
+      "unavailableReason": "Verified floor-by-floor indoor layout, gate positions, platform locations, and indoor coordinates for Mandai are not yet published in the verified Pune Metro dataset.",
+      "floors": [],
+      "locations": [],
+      "facilities": [
+        {
+          "facilityId": "lift",
+          "name": "Lift / Elevator",
+          "type": "lift",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Underground station with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "ramp",
+          "name": "Access Ramp / Step-Free Entry",
+          "type": "ramp",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Underground station with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "tactile",
+          "name": "Tactile Pathways",
+          "type": "corridor",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Underground station with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "toilet",
+          "name": "Accessible Restroom",
+          "type": "toilet",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Underground station with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "audio",
+          "name": "Audio Announcements",
+          "type": "help_desk",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Underground station with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+        }
+      ],
+      "navigationNodes": [],
+      "navigationEdges": [],
+      "qrStartPoints": [],
+      "accessibilityProperties": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveLiftStatus": "unknown_requires_confirmation",
+        "note": "Underground station with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+      },
+      "sourceReference": "pune-metro:station:mandai",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05"
+    },
+    {
+      "stationId": "swargate",
+      "stationName": "Swargate",
+      "lines": [
+        "purple"
+      ],
+      "operationalStatus": "operational",
+      "mapAvailability": "unavailable",
+      "unavailableReason": "Verified floor-by-floor indoor layout, gate positions, platform locations, and indoor coordinates for Swargate are not yet published in the verified Pune Metro dataset.",
+      "floors": [],
+      "locations": [],
+      "facilities": [
+        {
+          "facilityId": "lift",
+          "name": "Lift / Elevator",
+          "type": "lift",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Underground terminal station with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "ramp",
+          "name": "Access Ramp / Step-Free Entry",
+          "type": "ramp",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Underground terminal station with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "tactile",
+          "name": "Tactile Pathways",
+          "type": "corridor",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Underground terminal station with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "toilet",
+          "name": "Accessible Restroom",
+          "type": "toilet",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Underground terminal station with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "audio",
+          "name": "Audio Announcements",
+          "type": "help_desk",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Underground terminal station with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+        }
+      ],
+      "navigationNodes": [],
+      "navigationEdges": [],
+      "qrStartPoints": [],
+      "accessibilityProperties": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveLiftStatus": "unknown_requires_confirmation",
+        "note": "Underground terminal station with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+      },
+      "sourceReference": "pune-metro:station:swargate",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05"
+    },
+    {
+      "stationId": "vanaz",
+      "stationName": "Vanaz",
+      "lines": [
+        "aqua"
+      ],
+      "operationalStatus": "operational",
+      "mapAvailability": "unavailable",
+      "unavailableReason": "Verified floor-by-floor indoor layout, gate positions, platform locations, and indoor coordinates for Vanaz are not yet published in the verified Pune Metro dataset.",
+      "floors": [],
+      "locations": [],
+      "facilities": [
+        {
+          "facilityId": "lift",
+          "name": "Lift / Elevator",
+          "type": "lift",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Aqua Line western terminal with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "ramp",
+          "name": "Access Ramp / Step-Free Entry",
+          "type": "ramp",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Aqua Line western terminal with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "tactile",
+          "name": "Tactile Pathways",
+          "type": "corridor",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Aqua Line western terminal with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "toilet",
+          "name": "Accessible Restroom",
+          "type": "toilet",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Aqua Line western terminal with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "audio",
+          "name": "Audio Announcements",
+          "type": "help_desk",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Aqua Line western terminal with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+        }
+      ],
+      "navigationNodes": [],
+      "navigationEdges": [],
+      "qrStartPoints": [],
+      "accessibilityProperties": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveLiftStatus": "unknown_requires_confirmation",
+        "note": "Aqua Line western terminal with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+      },
+      "sourceReference": "pune-metro:station:vanaz",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05"
+    },
+    {
+      "stationId": "anand-nagar",
+      "stationName": "Anand Nagar",
+      "lines": [
+        "aqua"
+      ],
+      "operationalStatus": "operational",
+      "mapAvailability": "unavailable",
+      "unavailableReason": "Verified floor-by-floor indoor layout, gate positions, platform locations, and indoor coordinates for Anand Nagar are not yet published in the verified Pune Metro dataset.",
+      "floors": [],
+      "locations": [],
+      "facilities": [
+        {
+          "facilityId": "lift",
+          "name": "Lift / Elevator",
+          "type": "lift",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "ramp",
+          "name": "Access Ramp / Step-Free Entry",
+          "type": "ramp",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "tactile",
+          "name": "Tactile Pathways",
+          "type": "corridor",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "toilet",
+          "name": "Accessible Restroom",
+          "type": "toilet",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "audio",
+          "name": "Audio Announcements",
+          "type": "help_desk",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        }
+      ],
+      "navigationNodes": [],
+      "navigationEdges": [],
+      "qrStartPoints": [],
+      "accessibilityProperties": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveLiftStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      },
+      "sourceReference": "pune-metro:station:anand-nagar",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05"
+    },
+    {
+      "stationId": "ideal-colony",
+      "stationName": "Ideal Colony",
+      "lines": [
+        "aqua"
+      ],
+      "operationalStatus": "operational",
+      "mapAvailability": "unavailable",
+      "unavailableReason": "Verified floor-by-floor indoor layout, gate positions, platform locations, and indoor coordinates for Ideal Colony are not yet published in the verified Pune Metro dataset.",
+      "floors": [],
+      "locations": [],
+      "facilities": [
+        {
+          "facilityId": "lift",
+          "name": "Lift / Elevator",
+          "type": "lift",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "ramp",
+          "name": "Access Ramp / Step-Free Entry",
+          "type": "ramp",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "tactile",
+          "name": "Tactile Pathways",
+          "type": "corridor",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "toilet",
+          "name": "Accessible Restroom",
+          "type": "toilet",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "audio",
+          "name": "Audio Announcements",
+          "type": "help_desk",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        }
+      ],
+      "navigationNodes": [],
+      "navigationEdges": [],
+      "qrStartPoints": [],
+      "accessibilityProperties": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveLiftStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      },
+      "sourceReference": "pune-metro:station:ideal-colony",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05"
+    },
+    {
+      "stationId": "nal-stop",
+      "stationName": "Nal Stop",
+      "lines": [
+        "aqua"
+      ],
+      "operationalStatus": "operational",
+      "mapAvailability": "unavailable",
+      "unavailableReason": "Verified floor-by-floor indoor layout, gate positions, platform locations, and indoor coordinates for Nal Stop are not yet published in the verified Pune Metro dataset.",
+      "floors": [],
+      "locations": [],
+      "facilities": [
+        {
+          "facilityId": "lift",
+          "name": "Lift / Elevator",
+          "type": "lift",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "ramp",
+          "name": "Access Ramp / Step-Free Entry",
+          "type": "ramp",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "tactile",
+          "name": "Tactile Pathways",
+          "type": "corridor",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "toilet",
+          "name": "Accessible Restroom",
+          "type": "toilet",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "audio",
+          "name": "Audio Announcements",
+          "type": "help_desk",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        }
+      ],
+      "navigationNodes": [],
+      "navigationEdges": [],
+      "qrStartPoints": [],
+      "accessibilityProperties": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveLiftStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      },
+      "sourceReference": "pune-metro:station:nal-stop",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05"
+    },
+    {
+      "stationId": "garware-college",
+      "stationName": "Garware College",
+      "lines": [
+        "aqua"
+      ],
+      "operationalStatus": "operational",
+      "mapAvailability": "unavailable",
+      "unavailableReason": "Verified floor-by-floor indoor layout, gate positions, platform locations, and indoor coordinates for Garware College are not yet published in the verified Pune Metro dataset.",
+      "floors": [],
+      "locations": [],
+      "facilities": [
+        {
+          "facilityId": "lift",
+          "name": "Lift / Elevator",
+          "type": "lift",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "ramp",
+          "name": "Access Ramp / Step-Free Entry",
+          "type": "ramp",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "tactile",
+          "name": "Tactile Pathways",
+          "type": "corridor",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "toilet",
+          "name": "Accessible Restroom",
+          "type": "toilet",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "audio",
+          "name": "Audio Announcements",
+          "type": "help_desk",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        }
+      ],
+      "navigationNodes": [],
+      "navigationEdges": [],
+      "qrStartPoints": [],
+      "accessibilityProperties": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveLiftStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      },
+      "sourceReference": "pune-metro:station:garware-college",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05"
+    },
+    {
+      "stationId": "deccan-gymkhana",
+      "stationName": "Deccan Gymkhana",
+      "lines": [
+        "aqua"
+      ],
+      "operationalStatus": "operational",
+      "mapAvailability": "unavailable",
+      "unavailableReason": "Verified floor-by-floor indoor layout, gate positions, platform locations, and indoor coordinates for Deccan Gymkhana are not yet published in the verified Pune Metro dataset.",
+      "floors": [],
+      "locations": [],
+      "facilities": [
+        {
+          "facilityId": "lift",
+          "name": "Lift / Elevator",
+          "type": "lift",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "ramp",
+          "name": "Access Ramp / Step-Free Entry",
+          "type": "ramp",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "tactile",
+          "name": "Tactile Pathways",
+          "type": "corridor",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "toilet",
+          "name": "Accessible Restroom",
+          "type": "toilet",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "audio",
+          "name": "Audio Announcements",
+          "type": "help_desk",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        }
+      ],
+      "navigationNodes": [],
+      "navigationEdges": [],
+      "qrStartPoints": [],
+      "accessibilityProperties": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveLiftStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      },
+      "sourceReference": "pune-metro:station:deccan-gymkhana",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05"
+    },
+    {
+      "stationId": "chhatrapati-sambhaji-udyan",
+      "stationName": "Chhatrapati Sambhaji Udyan",
+      "lines": [
+        "aqua"
+      ],
+      "operationalStatus": "operational",
+      "mapAvailability": "unavailable",
+      "unavailableReason": "Verified floor-by-floor indoor layout, gate positions, platform locations, and indoor coordinates for Chhatrapati Sambhaji Udyan are not yet published in the verified Pune Metro dataset.",
+      "floors": [],
+      "locations": [],
+      "facilities": [
+        {
+          "facilityId": "lift",
+          "name": "Lift / Elevator",
+          "type": "lift",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "ramp",
+          "name": "Access Ramp / Step-Free Entry",
+          "type": "ramp",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "tactile",
+          "name": "Tactile Pathways",
+          "type": "corridor",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "toilet",
+          "name": "Accessible Restroom",
+          "type": "toilet",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "audio",
+          "name": "Audio Announcements",
+          "type": "help_desk",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        }
+      ],
+      "navigationNodes": [],
+      "navigationEdges": [],
+      "qrStartPoints": [],
+      "accessibilityProperties": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveLiftStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      },
+      "sourceReference": "pune-metro:station:chhatrapati-sambhaji-udyan",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05"
+    },
+    {
+      "stationId": "pmc",
+      "stationName": "PMC (Pune Municipal Corporation)",
+      "lines": [
+        "aqua"
+      ],
+      "operationalStatus": "operational",
+      "mapAvailability": "unavailable",
+      "unavailableReason": "Verified floor-by-floor indoor layout, gate positions, platform locations, and indoor coordinates for PMC (Pune Municipal Corporation) are not yet published in the verified Pune Metro dataset.",
+      "floors": [],
+      "locations": [],
+      "facilities": [
+        {
+          "facilityId": "lift",
+          "name": "Lift / Elevator",
+          "type": "lift",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "ramp",
+          "name": "Access Ramp / Step-Free Entry",
+          "type": "ramp",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "tactile",
+          "name": "Tactile Pathways",
+          "type": "corridor",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "toilet",
+          "name": "Accessible Restroom",
+          "type": "toilet",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "audio",
+          "name": "Audio Announcements",
+          "type": "help_desk",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        }
+      ],
+      "navigationNodes": [],
+      "navigationEdges": [],
+      "qrStartPoints": [],
+      "accessibilityProperties": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveLiftStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      },
+      "sourceReference": "pune-metro:station:pmc",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05"
+    },
+    {
+      "stationId": "mangalwar-peth",
+      "stationName": "Mangalwar Peth",
+      "lines": [
+        "aqua"
+      ],
+      "operationalStatus": "operational",
+      "mapAvailability": "unavailable",
+      "unavailableReason": "Verified floor-by-floor indoor layout, gate positions, platform locations, and indoor coordinates for Mangalwar Peth are not yet published in the verified Pune Metro dataset.",
+      "floors": [],
+      "locations": [],
+      "facilities": [
+        {
+          "facilityId": "lift",
+          "name": "Lift / Elevator",
+          "type": "lift",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "ramp",
+          "name": "Access Ramp / Step-Free Entry",
+          "type": "ramp",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "tactile",
+          "name": "Tactile Pathways",
+          "type": "corridor",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "toilet",
+          "name": "Accessible Restroom",
+          "type": "toilet",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "audio",
+          "name": "Audio Announcements",
+          "type": "help_desk",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        }
+      ],
+      "navigationNodes": [],
+      "navigationEdges": [],
+      "qrStartPoints": [],
+      "accessibilityProperties": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveLiftStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      },
+      "sourceReference": "pune-metro:station:mangalwar-peth",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05"
+    },
+    {
+      "stationId": "pune-railway-station",
+      "stationName": "Pune Railway Station",
+      "lines": [
+        "aqua"
+      ],
+      "operationalStatus": "operational",
+      "mapAvailability": "unavailable",
+      "unavailableReason": "Verified floor-by-floor indoor layout, gate positions, platform locations, and indoor coordinates for Pune Railway Station are not yet published in the verified Pune Metro dataset.",
+      "floors": [],
+      "locations": [],
+      "facilities": [
+        {
+          "facilityId": "lift",
+          "name": "Lift / Elevator",
+          "type": "lift",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Connects near Pune Junction railway complex; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "ramp",
+          "name": "Access Ramp / Step-Free Entry",
+          "type": "ramp",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Connects near Pune Junction railway complex; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "tactile",
+          "name": "Tactile Pathways",
+          "type": "corridor",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Connects near Pune Junction railway complex; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "toilet",
+          "name": "Accessible Restroom",
+          "type": "toilet",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Connects near Pune Junction railway complex; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "audio",
+          "name": "Audio Announcements",
+          "type": "help_desk",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Connects near Pune Junction railway complex; live lift status requires station confirmation."
+        }
+      ],
+      "navigationNodes": [],
+      "navigationEdges": [],
+      "qrStartPoints": [],
+      "accessibilityProperties": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveLiftStatus": "unknown_requires_confirmation",
+        "note": "Connects near Pune Junction railway complex; live lift status requires station confirmation."
+      },
+      "sourceReference": "pune-metro:station:pune-railway-station",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05"
+    },
+    {
+      "stationId": "ruby-hall-clinic",
+      "stationName": "Ruby Hall Clinic",
+      "lines": [
+        "aqua"
+      ],
+      "operationalStatus": "operational",
+      "mapAvailability": "unavailable",
+      "unavailableReason": "Verified floor-by-floor indoor layout, gate positions, platform locations, and indoor coordinates for Ruby Hall Clinic are not yet published in the verified Pune Metro dataset.",
+      "floors": [],
+      "locations": [],
+      "facilities": [
+        {
+          "facilityId": "lift",
+          "name": "Lift / Elevator",
+          "type": "lift",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "ramp",
+          "name": "Access Ramp / Step-Free Entry",
+          "type": "ramp",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "tactile",
+          "name": "Tactile Pathways",
+          "type": "corridor",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "toilet",
+          "name": "Accessible Restroom",
+          "type": "toilet",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "audio",
+          "name": "Audio Announcements",
+          "type": "help_desk",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        }
+      ],
+      "navigationNodes": [],
+      "navigationEdges": [],
+      "qrStartPoints": [],
+      "accessibilityProperties": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveLiftStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      },
+      "sourceReference": "pune-metro:station:ruby-hall-clinic",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05"
+    },
+    {
+      "stationId": "bund-garden",
+      "stationName": "Bund Garden",
+      "lines": [
+        "aqua"
+      ],
+      "operationalStatus": "operational",
+      "mapAvailability": "unavailable",
+      "unavailableReason": "Verified floor-by-floor indoor layout, gate positions, platform locations, and indoor coordinates for Bund Garden are not yet published in the verified Pune Metro dataset.",
+      "floors": [],
+      "locations": [],
+      "facilities": [
+        {
+          "facilityId": "lift",
+          "name": "Lift / Elevator",
+          "type": "lift",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "ramp",
+          "name": "Access Ramp / Step-Free Entry",
+          "type": "ramp",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "tactile",
+          "name": "Tactile Pathways",
+          "type": "corridor",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "toilet",
+          "name": "Accessible Restroom",
+          "type": "toilet",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "audio",
+          "name": "Audio Announcements",
+          "type": "help_desk",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        }
+      ],
+      "navigationNodes": [],
+      "navigationEdges": [],
+      "qrStartPoints": [],
+      "accessibilityProperties": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveLiftStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      },
+      "sourceReference": "pune-metro:station:bund-garden",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05"
+    },
+    {
+      "stationId": "yerwada",
+      "stationName": "Yerwada",
+      "lines": [
+        "aqua"
+      ],
+      "operationalStatus": "operational",
+      "mapAvailability": "unavailable",
+      "unavailableReason": "Verified floor-by-floor indoor layout, gate positions, platform locations, and indoor coordinates for Yerwada are not yet published in the verified Pune Metro dataset.",
+      "floors": [],
+      "locations": [],
+      "facilities": [
+        {
+          "facilityId": "lift",
+          "name": "Lift / Elevator",
+          "type": "lift",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "ramp",
+          "name": "Access Ramp / Step-Free Entry",
+          "type": "ramp",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "tactile",
+          "name": "Tactile Pathways",
+          "type": "corridor",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "toilet",
+          "name": "Accessible Restroom",
+          "type": "toilet",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "audio",
+          "name": "Audio Announcements",
+          "type": "help_desk",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        }
+      ],
+      "navigationNodes": [],
+      "navigationEdges": [],
+      "qrStartPoints": [],
+      "accessibilityProperties": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveLiftStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      },
+      "sourceReference": "pune-metro:station:yerwada",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05"
+    },
+    {
+      "stationId": "kalyani-nagar",
+      "stationName": "Kalyani Nagar",
+      "lines": [
+        "aqua"
+      ],
+      "operationalStatus": "operational",
+      "mapAvailability": "unavailable",
+      "unavailableReason": "Verified floor-by-floor indoor layout, gate positions, platform locations, and indoor coordinates for Kalyani Nagar are not yet published in the verified Pune Metro dataset.",
+      "floors": [],
+      "locations": [],
+      "facilities": [
+        {
+          "facilityId": "lift",
+          "name": "Lift / Elevator",
+          "type": "lift",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "ramp",
+          "name": "Access Ramp / Step-Free Entry",
+          "type": "ramp",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "tactile",
+          "name": "Tactile Pathways",
+          "type": "corridor",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "toilet",
+          "name": "Accessible Restroom",
+          "type": "toilet",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "audio",
+          "name": "Audio Announcements",
+          "type": "help_desk",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+        }
+      ],
+      "navigationNodes": [],
+      "navigationEdges": [],
+      "qrStartPoints": [],
+      "accessibilityProperties": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveLiftStatus": "unknown_requires_confirmation",
+        "note": "Standard Pune Metro accessibility provisions documented at network level; live lift status requires station confirmation."
+      },
+      "sourceReference": "pune-metro:station:kalyani-nagar",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05"
+    },
+    {
+      "stationId": "ramwadi",
+      "stationName": "Ramwadi",
+      "lines": [
+        "aqua"
+      ],
+      "operationalStatus": "operational",
+      "mapAvailability": "unavailable",
+      "unavailableReason": "Verified floor-by-floor indoor layout, gate positions, platform locations, and indoor coordinates for Ramwadi are not yet published in the verified Pune Metro dataset.",
+      "floors": [],
+      "locations": [],
+      "facilities": [
+        {
+          "facilityId": "lift",
+          "name": "Lift / Elevator",
+          "type": "lift",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Aqua Line eastern terminal with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "ramp",
+          "name": "Access Ramp / Step-Free Entry",
+          "type": "ramp",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Aqua Line eastern terminal with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "tactile",
+          "name": "Tactile Pathways",
+          "type": "corridor",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Aqua Line eastern terminal with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "toilet",
+          "name": "Accessible Restroom",
+          "type": "toilet",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Aqua Line eastern terminal with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+        },
+        {
+          "facilityId": "audio",
+          "name": "Audio Announcements",
+          "type": "help_desk",
+          "floorId": null,
+          "documentedAvailable": true,
+          "liveOperationalStatus": "unknown_requires_confirmation",
+          "note": "Aqua Line eastern terminal with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+        }
+      ],
+      "navigationNodes": [],
+      "navigationEdges": [],
+      "qrStartPoints": [],
+      "accessibilityProperties": {
+        "liftsDocumented": true,
+        "rampsDocumented": true,
+        "tactilePathwaysDocumented": true,
+        "accessibleRestroomsDocumented": true,
+        "audioAnnouncementsDocumented": true,
+        "liveLiftStatus": "unknown_requires_confirmation",
+        "note": "Aqua Line eastern terminal with standard Pune Metro accessibility provisions; live lift status requires station confirmation."
+      },
+      "sourceReference": "pune-metro:station:ramwadi",
+      "sourceUrl": "https://www.punemetrorail.org",
+      "verificationDate": "2026-12-05"
+    }
+  ]
+}

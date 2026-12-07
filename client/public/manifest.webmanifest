@@ -1,0 +1,19 @@
+{
+  "name": "MetroMitra AI",
+  "short_name": "MetroMitra",
+  "description": "Multimodal Agentic AI for Intelligent, Accessible and Inclusive Urban Mobility — Pune Metro Helper.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#7C3AED",
+  "background_color": "#F8FAFC",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

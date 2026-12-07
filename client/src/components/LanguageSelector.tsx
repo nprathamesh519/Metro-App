@@ -20,7 +20,9 @@ export function LanguageSelector({ compact = false }: LanguageSelectorProps) {
     <div
       role="group"
       aria-label={t.home.languageLabel}
-      className="inline-flex items-center gap-0.5 rounded-xl border border-slate-200 bg-white p-1 shadow-xs sm:gap-1"
+      className={`inline-flex items-center gap-0.5 rounded-xl border border-slate-200 bg-white shadow-xs sm:gap-1 ${
+        compact ? 'p-0.5 sm:p-1' : 'p-1'
+      }`}
     >
       {!compact && (
         <span className="inline-flex items-center pl-2 pr-1 text-slate-500" aria-hidden="true">
@@ -36,7 +38,11 @@ export function LanguageSelector({ compact = false }: LanguageSelectorProps) {
             onClick={() => setLanguage(lang)}
             aria-pressed={active}
             aria-label={t.languages[lang]}
-            className={`min-h-[36px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors sm:min-w-[44px] sm:px-2.5 ${
+            className={`rounded-lg font-semibold transition-colors ${
+              compact
+                ? 'min-h-[32px] px-1.5 py-1 text-[11px] sm:min-h-[36px] sm:min-w-[44px] sm:px-2.5 sm:text-xs'
+                : 'min-h-[36px] px-2 py-1.5 text-xs sm:min-w-[44px] sm:px-2.5'
+            } ${
               active
                 ? 'bg-[#0F766E] text-white shadow-xs'
                 : 'text-slate-700 hover:bg-slate-100'

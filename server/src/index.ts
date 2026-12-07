@@ -13,16 +13,21 @@ const server = app.listen(listenPort, '0.0.0.0', () => {
       host: '0.0.0.0',
       port: listenPort,
       geminiConfigured:
-        Boolean(env.GEMINI_API_KEY) ||
+        Boolean(env.GEMINI_API_KEY || env.GEMINI_API_KEY_1 || env.GEMINI_API_KEY_2 || env.GEMINI_API_KEY_3 || env.GEMINI_API_KEY_4) ||
+        Boolean(env.GROQ_API_KEY || (env.CLOUDFLARE_ACCOUNT_ID && env.CLOUDFLARE_API_TOKEN) || env.OPENROUTER_API_KEY) ||
         (env.GOOGLE_GENAI_USE_VERTEXAI && Boolean(env.GOOGLE_CLOUD_PROJECT)),
+      fallbackEnabled: env.AI_FALLBACK_ENABLED,
       geminiMode: env.GOOGLE_GENAI_USE_VERTEXAI
         ? 'vertex-ai'
-        : env.GEMINI_API_KEY
+        : env.GEMINI_API_KEY || env.GEMINI_API_KEY_1
           ? 'gemini-api'
-          : 'none',
+          : 'multi-provider-or-none',
       geminiModel: env.GEMINI_MODEL,
     }),
   );
+  if (!env.GEMINI_API_KEY && !env.GEMINI_API_KEY_1 && !env.GROQ_API_KEY && !env.CLOUDFLARE_API_TOKEN && !env.OPENROUTER_API_KEY) {
+    console.warn('[MetroMitra AI] No AI provider API keys configured — deterministic RouteEngine, RecoveryEngine, EmergencyService, and offline capabilities remain active.');
+  }
 });
 
 function shutdown(signal: string): void {

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import http from 'node:http';
+import path from 'node:path';
 import test from 'node:test';
 import type { AddressInfo } from 'node:net';
 import { createApp } from '../server/src/app.js';
@@ -94,6 +96,7 @@ test('GET /api/capabilities accurately reports Phase 5 Pune Metro dataset and fe
       '/api/ai/audio',
       '/api/ai/assistance-card',
       '/api/reports/generate',
+      '/api/indoor/assist',
     ]);
     assert.equal(body.gemini.status, 'unconfigured');
     assert.equal(body.storage.transitDatasetLoaded, true);
@@ -105,6 +108,7 @@ test('GET /api/capabilities accurately reports Phase 5 Pune Metro dataset and fe
     assert.equal(body.features.visualNavigator.implemented, true);
     assert.equal(body.features.aiAssistant.implemented, true);
     assert.equal(body.features.journeyPlanner.implemented, true);
+    assert.equal(body.features.indoorNavigation.implemented, true);
     assert.equal(body.features.journeyRecovery.implemented, true);
     assert.equal(body.features.announcementInterpreter.implemented, true);
     assert.equal(body.features.smartAssistanceCard.implemented, true);
@@ -170,4 +174,27 @@ test('Unconfigured GoogleGeminiService rejects Phase 5 interpretAnnouncement wit
       'code' in err &&
       (err as { code?: string }).code === 'GEMINI_NOT_CONFIGURED',
   );
+});
+
+test('Vercel serverless entry (api/index.ts) and vercel.json route /api/* and SPA assets behind X-Forwarded-For proxy', async () => {
+  const vercelRaw = fs.readFileSync(path.resolve(process.cwd(), 'vercel.json'), 'utf-8');
+  const vercelCfg = JSON.parse(vercelRaw) as {
+    outputDirectory?: string;
+    buildCommand?: string;
+    rewrites?: Array<{ source: string; destination: string }>;
+  };
+  assert.equal(vercelCfg.outputDirectory, 'dist/client');
+  assert.equal(vercelCfg.buildCommand, 'npm run build:client');
+  assert.ok(vercelCfg.rewrites?.some((r) => r.destination === '/api/index.ts'));
+  assert.ok(vercelCfg.rewrites?.some((r) => r.destination === '/index.html'));
+
+  const mod = (await import('../api/index.js')) as { default: ReturnType<typeof createApp> };
+  await withServer(mod.default, async (baseUrl) => {
+    const res = await fetch(`${baseUrl}/api/health`, {
+      headers: { 'X-Forwarded-For': '203.0.113.10' },
+    });
+    assert.equal(res.status, 200);
+    const body = (await res.json()) as { status: string };
+    assert.equal(body.status, 'ok');
+  });
 });

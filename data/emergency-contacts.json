@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "1.0.0",
+  "verificationDate": "2026-12-07",
+  "disclaimer": "Only independently verified official emergency numbers are included. Metro-specific phone numbers are intentionally omitted unless verified and explicitly configured.",
+  "contacts": [
+    {
+      "id": "india-emergency-112",
+      "category": "emergency_services",
+      "label": {
+        "en": "National Emergency Helpline (Police, Fire & Ambulance)",
+        "mr": "राष्ट्रीय आपत्कालीन मदत क्रमांक (पोलीस, अग्निशमन, रुग्णवाहिका)",
+        "hi": "राष्ट्रीय आपातकालीन हेल्पलाइन (पुलिस, अग्निशमन और एम्बुलेंस)"
+      },
+      "phoneNumber": "112",
+      "verified": true,
+      "official": true,
+      "sourceRef": "india:erms:112",
+      "fallbackGuidance": {
+        "en": "Call 112 immediately for Police, Fire, or Medical Emergency anywhere in India.",
+        "mr": "भारतात कोठेही पोलीस, अग्निशमन किंवा वैद्यकीय मदतीसाठी ११२ वर कॉल करा.",
+        "hi": "भारत में कहीं भी पुलिस, अग्निशमन या चिकित्सा सहायता के लिए तुरंत 112 पर कॉल करें।"
+      }
+    },
+    {
+      "id": "metro-customer-support",
+      "category": "metro_customer_support",
+      "label": {
+        "en": "Metro Customer Support",
+        "mr": "मेट्रो ग्राहक सेवा",
+        "hi": "मेट्रो ग्राहक सहायता"
+      },
+      "phoneNumber": null,
+      "verified": false,
+      "official": true,
+      "fallbackGuidance": {
+        "en": "Verified metro helpline number is not configured offline or here. Speak directly with staff at the ticket counter or help desk.",
+        "mr": "मेट्रो हेल्पलाइन क्रमांक येथे प्रमाणित नाही. कृपया तिकीट खिडकी किंवा मदत कक्षातील कर्मचाऱ्यांशी बोला.",
+        "hi": "सत्यापित मेट्रो हेल्पलाइन नंबर यहाँ उपलब्ध नहीं है। कृपया टिकट काउंटर या हेल्प डेस्क स्टाफ़ से सीधे बात करें।"
+      }
+    },
+    {
+      "id": "station-help-desk",
+      "category": "station_help_desk",
+      "label": {
+        "en": "Station Help Desk / Concourse Staff",
+        "mr": "स्थानक मदत कक्ष / कर्मचारी",
+        "hi": "स्टेशन हेल्प डेस्क / कॉनकोर्स स्टाफ़"
+      },
+      "phoneNumber": null,
+      "verified": false,
+      "official": true,
+      "fallbackGuidance": {
+        "en": "Go to the nearest staffed ticket gate, customer care counter, or platform attendant for immediate station assistance.",
+        "mr": "जवळचे तिकीट गेट, ग्राहक सेवा केंद्र किंवा प्लॅटफॉर्म कर्मचाऱ्यांशी तात्काळ संपर्क साधा.",
+        "hi": "तत्काल स्टेशन सहायता के लिए निकटतम टिकट गेट, ग्राहक सेवा काउंटर या प्लेटफ़ॉर्म स्टाफ़ के पास जाएं।"
+      }
+    },
+    {
+      "id": "metro-security",
+      "category": "metro_security",
+      "label": {
+        "en": "Station Security Personnel",
+        "mr": "स्थानक सुरक्षा रक्षक",
+        "hi": "स्टेशन सुरक्षा कर्मी"
+      },
+      "phoneNumber": null,
+      "verified": false,
+      "official": true,
+      "fallbackGuidance": {
+        "en": "Contact uniformed security personnel at station bag-screening checkpoints or call 112 if in danger.",
+        "mr": "स्थानकातील सुरक्षा तपासणी केंद्रावरील रक्षकांशी संपर्क साधा किंवा धोक्याची स्थिती असल्यास ११२ वर कॉल करा.",
+        "hi": "स्टेशन के सुरक्षा जांच बिंदु पर सुरक्षा कर्मियों को सूचित करें या खतरे में होने पर 112 पर कॉल करें।"
+      }
+    },
+    {
+      "id": "medical-assistance",
+      "category": "medical_assistance",
+      "label": {
+        "en": "Emergency Medical Assistance",
+        "mr": "तातडीची वैद्यकीय मदत",
+        "hi": "आपातकालीन चिकित्सा सहायता"
+      },
+      "phoneNumber": null,
+      "verified": false,
+      "official": true,
+      "fallbackGuidance": {
+        "en": "Ask station staff for first-aid support and call 112 for ambulance services if the condition is serious.",
+        "mr": "प्राथमिक उपचारांसाठी स्थानक कर्मचाऱ्यांची मदत घ्या आणि गंभीर असल्यास रुग्णवाहिकेसाठी ११२ वर कॉल करा.",
+        "hi": "प्राथमिक चिकित्सा के लिए स्टेशन स्टाफ़ से पूछें और गंभीर स्थिति में एम्बुलेंस के लिए 112 पर कॉल करें।"
+      }
+    }
+  ]
+}

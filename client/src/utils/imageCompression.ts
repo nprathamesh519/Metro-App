@@ -10,6 +10,20 @@ export const MAX_ORIGINAL_FILE_BYTES = 15 * 1024 * 1024; // 15 MB pre-compressio
 export const MAX_COMPRESSED_BYTES = 3.5 * 1024 * 1024; // Keep well below 4 MB server limit
 const MAX_DIMENSION_PX = 1600;
 
+export type ClientImageQualityIssue =
+  | 'very_dark'
+  | 'low_light'
+  | 'overexposed'
+  | 'blurry'
+  | 'low_detail';
+
+export interface ClientImageQualityAssessment {
+  status: 'good' | 'warning';
+  issues: ClientImageQualityIssue[];
+  meanBrightness: number;
+  sharpnessScore: number;
+}
+
 export interface PreparedImagePayload {
   mimeType: SupportedImageMimeType;
   dataBase64: string;
@@ -19,6 +33,86 @@ export interface PreparedImagePayload {
   compressedBytes: number;
   width: number;
   height: number;
+  quality: ClientImageQualityAssessment;
+}
+
+export function analyzeCanvasImageQuality(
+  sourceCanvas: HTMLCanvasElement,
+): ClientImageQualityAssessment {
+  const sampleSize = 160;
+  const scale = Math.min(1, sampleSize / Math.max(sourceCanvas.width, sourceCanvas.height));
+  const w = Math.max(8, Math.round(sourceCanvas.width * scale));
+  const h = Math.max(8, Math.round(sourceCanvas.height * scale));
+
+  const sampleCanvas = document.createElement('canvas');
+  sampleCanvas.width = w;
+  sampleCanvas.height = h;
+  const sCtx = sampleCanvas.getContext('2d');
+  if (!sCtx) {
+    return { status: 'good', issues: [], meanBrightness: 128, sharpnessScore: 50 };
+  }
+  sCtx.drawImage(sourceCanvas, 0, 0, w, h);
+
+  const pixels = sCtx.getImageData(0, 0, w, h).data;
+  const totalPixels = w * h;
+  const lum = new Float32Array(totalPixels);
+  let sum = 0;
+
+  for (let i = 0; i < totalPixels; i += 1) {
+    const idx = i * 4;
+    const y = 0.299 * pixels[idx] + 0.587 * pixels[idx + 1] + 0.114 * pixels[idx + 2];
+    lum[i] = y;
+    sum += y;
+  }
+
+  const meanBrightness = sum / totalPixels;
+  let varianceSum = 0;
+  for (let i = 0; i < totalPixels; i += 1) {
+    const d = lum[i] - meanBrightness;
+    varianceSum += d * d;
+  }
+  const stdDev = Math.sqrt(varianceSum / totalPixels);
+
+  let lapSum = 0;
+  let lapCount = 0;
+  for (let y = 1; y < h - 1; y += 1) {
+    for (let x = 1; x < w - 1; x += 1) {
+      const center = lum[y * w + x];
+      const lap = Math.abs(
+        4 * center -
+          lum[(y - 1) * w + x] -
+          lum[(y + 1) * w + x] -
+          lum[y * w + (x - 1)] -
+          lum[y * w + (x + 1)],
+      );
+      lapSum += lap;
+      lapCount += 1;
+    }
+  }
+  const sharpnessScore = lapCount > 0 ? lapSum / lapCount : 50;
+
+  const issues: ClientImageQualityIssue[] = [];
+  if (meanBrightness < 38) {
+    issues.push('very_dark');
+  } else if (meanBrightness < 62) {
+    issues.push('low_light');
+  } else if (meanBrightness > 235) {
+    issues.push('overexposed');
+  }
+
+  if (stdDev < 14) {
+    issues.push('low_detail');
+  }
+  if (sharpnessScore < 16) {
+    issues.push('blurry');
+  }
+
+  return {
+    status: issues.length > 0 ? 'warning' : 'good',
+    issues,
+    meanBrightness: Math.round(meanBrightness),
+    sharpnessScore: Math.round(sharpnessScore),
+  };
 }
 
 function readFileAsDataUrl(file: File): Promise<string> {
@@ -107,6 +201,7 @@ export async function prepareImageForUpload(file: File): Promise<PreparedImagePa
     throw new Error('Canvas image processing is unavailable in this browser.');
   }
   ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+  const qualityAssessment = analyzeCanvasImageQuality(canvas);
 
   // Convert PNG/large images to JPEG when compressing for efficient mobile transfer unless small PNG
   let targetMime: SupportedImageMimeType =
@@ -144,6 +239,7 @@ export async function prepareImageForUpload(file: File): Promise<PreparedImagePa
     compressedBytes: blob.size,
     width: targetWidth,
     height: targetHeight,
+    quality: qualityAssessment,
   };
 }
 

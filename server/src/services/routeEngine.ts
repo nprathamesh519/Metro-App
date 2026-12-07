@@ -1,6 +1,7 @@
 import type {
   DeterministicRouteResult,
   RouteSegment,
+  SupportedLanguage,
   TransitLine,
   TransitLineId,
   TransitStation,
@@ -12,6 +13,59 @@ export interface RoutePreferencesInput {
   avoidStairs?: boolean;
   preferStepFree?: boolean;
   minimizeWalking?: boolean;
+  wheelchairUser?: boolean;
+  extraTransferTime?: boolean;
+  staffAssistanceNeeded?: boolean;
+}
+
+function buildSimpleRouteSteps(
+  originStation: TransitStation,
+  destinationStation: TransitStation,
+  segments: RouteSegment[],
+  interchanges: DeterministicRouteResult['interchanges'],
+  extraTransferTime?: boolean,
+): Record<SupportedLanguage, string[]> {
+  if (segments.length === 0) {
+    return {
+      en: [`You are already at ${originStation.name}. Ask station staff if you need exit or lift help.`],
+      mr: [`तुम्ही आधीच ${originStation.name} स्थानकावर आहात. लिफ्ट किंवा बाहेर पडण्यासाठी कर्मचाऱ्यांची मदत घ्या.`],
+      hi: [`आप पहले से ${originStation.name} स्टेशन पर हैं। लिफ़्ट या बाहर निकलने के लिए स्टाफ से पूछें।`],
+    };
+  }
+
+  const en: string[] = [];
+  const mr: string[] = [];
+  const hi: string[] = [];
+
+  en.push(`Enter ${originStation.name}. Check the station display for the ${segments[0].lineName} platform.`);
+  mr.push(`${originStation.name} स्थानकात या. ${segments[0].lineName} च्या प्लॅटफॉर्मसाठी स्थानक फलक पहा.`);
+  hi.push(`${originStation.name} स्टेशन में प्रवेश करें। ${segments[0].lineName} के प्लेटफ़ॉर्म के लिए बोर्ड देखें।`);
+
+  segments.forEach((seg, idx) => {
+    en.push(`Take ${seg.lineName} from ${seg.fromStationName} to ${seg.toStationName} (${seg.stopCount} stops).`);
+    mr.push(`${seg.fromStationName} पासून ${seg.toStationName} पर्यंत ${seg.lineName} ने जा (${seg.stopCount} थांबे).`);
+    hi.push(`${seg.fromStationName} से ${seg.toStationName} तक ${seg.lineName} लें (${seg.stopCount} स्टॉप).`);
+
+    if (idx < interchanges.length) {
+      const ix = interchanges[idx];
+      const nextSeg = segments[idx + 1];
+      en.push(
+        `Get off at ${ix.name}. Follow signs or take the lift to ${nextSeg.lineName}${extraTransferTime ? ' and take extra time if needed' : ''}.`,
+      );
+      mr.push(
+        `${ix.name} येथे उतरा. पाट्या पहा किंवा लिफ्टने ${nextSeg.lineName} कडे जा${extraTransferTime ? ' (आवश्यक असल्यास वेळ घ्या)' : ''}.`,
+      );
+      hi.push(
+        `${ix.name} पर उतरें। साइन देखें या लिफ़्ट से ${nextSeg.lineName} पर जाएं${extraTransferTime ? ' (आराम से समय लें)' : ''}।`,
+      );
+    }
+  });
+
+  en.push(`Exit at ${destinationStation.name}. Follow exit signs or ask staff for accessible lift support.`);
+  mr.push(`${destinationStation.name} येथे उतरा. बाहेर जाण्याच्या पाट्या पहा किंवा लिफ्टसाठी कर्मचाऱ्यांची मदत घ्या.`);
+  hi.push(`${destinationStation.name} पर उतरें। निकास साइन देखें या लिफ़्ट के लिए स्टाफ से मदद लें।`);
+
+  return { en, mr, hi };
 }
 
 interface GraphNode {
@@ -86,7 +140,12 @@ export class RouteEngine {
     }
 
     const accessibilityRequested = Boolean(
-      preferences.avoidStairs || preferences.preferStepFree || preferences.minimizeWalking,
+      preferences.avoidStairs ||
+        preferences.preferStepFree ||
+        preferences.minimizeWalking ||
+        preferences.wheelchairUser ||
+        preferences.extraTransferTime ||
+        preferences.staffAssistanceNeeded,
     );
 
     // Handle non-operational stations honestly (do not route through or board at closed stations)
@@ -407,25 +466,76 @@ export class RouteEngine {
     const totalStops = segments.reduce((sum, seg) => sum + seg.stopCount, 0);
 
     // Accessibility evaluation strictly grounded in documented station data
-    const allHaveDocumentedLifts = orderedStations.every((s) => {
-      const full = this.repo.getStationById(s.stationId);
-      return full?.documentedAccessibility.liftsDocumented === true;
-    });
+    const fullStations = orderedStations
+      .map((s) => this.repo.getStationById(s.stationId))
+      .filter((s): s is TransitStation => Boolean(s));
+
+    const allHaveDocumentedLifts =
+      fullStations.length > 0 &&
+      fullStations.every((s) => s.documentedAccessibility.liftsDocumented === true);
+    const allHaveDocumentedRamps =
+      fullStations.length > 0 &&
+      fullStations.every((s) => s.documentedAccessibility.rampsDocumented === true);
+    const allHaveTactile =
+      fullStations.length > 0 &&
+      fullStations.every((s) => s.documentedAccessibility.tactilePathwaysDocumented === true);
+    const allHaveRestrooms =
+      fullStations.length > 0 &&
+      fullStations.every((s) => s.documentedAccessibility.accessibleRestroomsDocumented === true);
+    const allHaveAudio =
+      fullStations.length > 0 &&
+      fullStations.every((s) => s.documentedAccessibility.audioAnnouncementsDocumented === true);
+
+    const confirmedFeatures: string[] = [];
+    if (allHaveDocumentedLifts) confirmedFeatures.push('Lifts documented across route stations');
+    if (allHaveDocumentedRamps) confirmedFeatures.push('Ramps documented across route stations');
+    if (allHaveTactile) confirmedFeatures.push('Tactile pathways documented across route stations');
+    if (allHaveRestrooms) confirmedFeatures.push('Accessible restrooms documented across route stations');
+    if (allHaveAudio) confirmedFeatures.push('Audio announcements documented across route stations');
+
+    const unavailableData: string[] = [
+      'Real-time lift and escalator operational status',
+      'Exact walking distances and step counts inside stations',
+      'Live train schedules, platform assignments, and fares',
+    ];
+    if (!allHaveDocumentedLifts) {
+      unavailableData.unshift('Verified lift records for all route stations');
+    }
+
+    const staffConfirmationItems: string[] = [
+      `Confirm live lift/ramp operation at ${originStation.name} and ${destinationStation.name} with station staff.`,
+      'Verify your boarding platform using the station display boards.',
+    ];
+    if (interchanges.length > 0) {
+      staffConfirmationItems.push(
+        `Check step-free transfer lift access at interchange: ${interchanges.map((i) => i.name).join(', ')}.`,
+      );
+    }
+    if (preferences.extraTransferTime || preferences.staffAssistanceNeeded) {
+      staffConfirmationItems.push(
+        'Request station staff assistance or extra transfer support at the station help desk if needed.',
+      );
+    }
 
     const accessibilityNotes: string[] = [];
     if (accessibilityRequested) {
       if (allHaveDocumentedLifts) {
         accessibilityNotes.push(
-          'All stations on this route have network-documented lifts, ramps, and accessible restrooms; however, real-time lift operational status is unconfirmed and must be verified at the station.',
+          'All stations on this route have network-documented lifts and ramps; however, live operational lift status is unconfirmed and must be checked at the station.',
         );
       } else {
         accessibilityNotes.push(
-          'Documented step-free lift availability could not be verified for every station on this route.',
+          'Accessibility information is unavailable or unconfirmed for one or more stations on this route; please check with station staff.',
         );
       }
-      if (interchanges.length > 0 && preferences.minimizeWalking) {
+      if (interchanges.length > 0 && (preferences.minimizeWalking || preferences.extraTransferTime)) {
         accessibilityNotes.push(
           `Route includes ${interchanges.length} interchange at ${interchanges.map((i) => i.name).join(', ')}; exact interchange walking distance is unavailable in the verified dataset.`,
+        );
+      }
+      if (preferences.staffAssistanceNeeded) {
+        accessibilityNotes.push(
+          'Staff assistance preference noted: visit the station help desk or present your Assistance Card.',
         );
       }
     } else {
@@ -433,6 +543,14 @@ export class RouteEngine {
         'Standard Pune Metro station accessibility amenities (lifts, ramps, tactile paths) are documented at network level; confirm live availability at stations if needed.',
       );
     }
+
+    const simpleSteps = buildSimpleRouteSteps(
+      originStation,
+      destinationStation,
+      segments,
+      interchanges,
+      preferences.extraTransferTime,
+    );
 
     const limitations = [
       meta.limitations.note,
@@ -470,7 +588,11 @@ export class RouteEngine {
           : 'not_requested',
         liveStatusConfirmationRequired: true,
         notes: accessibilityNotes,
+        confirmedFeatures,
+        unavailableData,
+        staffConfirmationItems,
       },
+      simpleSteps,
       limitations,
       sourceRef: `pune-metro:route:${originStation.stationId}->${destinationStation.stationId}`,
       sourceUrl: meta.sourceUrl,

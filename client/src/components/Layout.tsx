@@ -3,12 +3,15 @@ import {
   AlertTriangle,
   Bot,
   Camera,
+  Compass,
   CreditCard,
   Home,
   Info,
   Menu,
   Route,
   RotateCcw,
+  Settings,
+  ShieldAlert,
   SlidersHorizontal,
   TrainFront,
   Volume2,
@@ -20,12 +23,15 @@ import { Link, NavLink } from 'react-router-dom';
 import { useCapabilities } from '@/context/CapabilitiesContext';
 import { usePreferences } from '@/context/PreferencesContext';
 import { LanguageSelector } from '@/components/LanguageSelector';
+import { AccessibilityQuickToolbar } from '@/components/AccessibilityQuickToolbar';
+import { OfflineStatusBanner } from '@/components/OfflineStatusBanner';
 
 interface NavItemConfig {
   to: string;
   labelKey:
     | 'home'
     | 'journeyPlanner'
+    | 'indoorNavigation'
     | 'visualNavigator'
     | 'announcementInterpreter'
     | 'aiAssistant'
@@ -33,7 +39,8 @@ interface NavItemConfig {
     | 'smartAssistanceCard'
     | 'issueReporting'
     | 'preferences'
-    | 'aboutResponsibleAi';
+    | 'aboutResponsibleAi'
+    | 'emergencyAssistance';
   icon: React.ComponentType<{ className?: string }>;
   implemented: boolean;
   group: 'primary' | 'ai' | 'support';
@@ -46,6 +53,7 @@ const NAV_ITEMS: NavItemConfig[] = [
   { to: '/assistant', labelKey: 'aiAssistant', icon: Bot, implemented: true, group: 'primary' },
   { to: '/journey-recovery', labelKey: 'journeyRecovery', icon: RotateCcw, implemented: true, group: 'primary' },
   { to: '/preferences', labelKey: 'preferences', icon: SlidersHorizontal, implemented: true, group: 'support' },
+  { to: '/emergency-assistance', labelKey: 'emergencyAssistance', icon: ShieldAlert, implemented: true, group: 'support' },
   { to: '/about', labelKey: 'aboutResponsibleAi', icon: Info, implemented: true, group: 'support' },
   {
     to: '/announcement-interpreter',
@@ -62,6 +70,7 @@ const NAV_ITEMS: NavItemConfig[] = [
     group: 'ai',
   },
   { to: '/report-issue', labelKey: 'issueReporting', icon: AlertTriangle, implemented: true, group: 'ai' },
+  { to: '/indoor-navigation', labelKey: 'indoorNavigation', icon: Compass, implemented: true, group: 'ai' },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -139,7 +148,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
+    <div className="flex h-dvh flex-col overflow-hidden bg-[#F8FAFC] text-slate-900 md:block md:h-auto md:min-h-screen md:overflow-visible">
       <a href="#main-content" className="skip-link">
         {t.brand.skipToMain}
       </a>
@@ -148,7 +157,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         {announcement}
       </div>
 
-      <div className="mx-auto flex min-h-screen max-w-7xl">
+      <div className="mx-auto flex min-h-0 w-full max-w-7xl flex-1 md:min-h-screen">
         {/* Desktop Sidebar */}
         <aside
           aria-label="Primary navigation"
@@ -187,17 +196,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </aside>
 
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           {/* Top Bar */}
-          <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xs print:hidden">
-            <div className="flex items-center justify-between gap-2 px-3 py-2.5 sm:px-6">
-              <div className="flex min-w-0 items-center gap-2.5 md:hidden">
-                <Link to="/" className="flex min-w-0 items-center gap-2">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0F766E] text-white">
-                    <TrainFront className="h-5 w-5" aria-hidden="true" />
+          <header className="sticky top-0 z-30 shrink-0 border-b border-slate-200 bg-white/95 backdrop-blur-xs print:hidden">
+            <div className="flex items-center justify-between gap-1.5 px-2.5 py-2 sm:gap-2 sm:px-6 sm:py-2.5">
+              <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden md:hidden">
+                <Link to="/" className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#0F766E] text-white sm:h-9 sm:w-9">
+                    <TrainFront className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-sm font-bold text-slate-900 whitespace-nowrap">
+                    <span className="block truncate text-sm font-bold text-slate-900">
                       {t.brand.name}
                     </span>
                     <span className="hidden truncate text-[11px] text-slate-500 sm:block">
@@ -211,17 +220,46 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <span className="truncate text-xs font-medium text-slate-600">{t.brand.tagline}</span>
               </div>
 
-              <div className="flex shrink-0 items-center gap-2">
+              <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+                <NavLink
+                  to="/emergency-assistance"
+                  aria-label={t.nav.emergencyAssistance}
+                  title={t.nav.emergencyAssistance}
+                  className={({ isActive }) =>
+                    `inline-flex min-h-[38px] min-w-[38px] items-center justify-center gap-1.5 rounded-xl border px-2 py-1.5 text-xs font-bold transition-colors sm:min-h-[42px] sm:px-2.5 ${
+                      isActive
+                        ? 'border-[#EA4335] bg-[#EA4335] text-white'
+                        : 'border-[#EA4335]/45 bg-[#EA4335]/10 text-[#991B1B] hover:bg-[#EA4335]/20'
+                    }`
+                  }
+                >
+                  <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span className="hidden sm:inline">{t.nav.emergencyHelpShort}</span>
+                </NavLink>
                 <LanguageSelector compact />
+                <NavLink
+                  to="/preferences"
+                  aria-label={t.nav.preferences}
+                  title={t.nav.preferences}
+                  className={({ isActive }) =>
+                    `inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-xl border transition-colors sm:min-h-[42px] sm:min-w-[42px] ${
+                      isActive
+                        ? 'border-[#0F766E] bg-[#0F766E] text-white'
+                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                    }`
+                  }
+                >
+                  <Settings className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
+                </NavLink>
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen((prev) => !prev)}
                   aria-expanded={mobileMenuOpen}
                   aria-controls="mobile-all-screens-drawer"
                   aria-label={mobileMenuOpen ? t.nav.closeMenu : t.nav.moreMenu}
-                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-slate-200 bg-white px-2.5 text-slate-700 hover:bg-slate-100 md:hidden"
+                  className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-xl border border-slate-200 bg-white px-1.5 text-slate-700 hover:bg-slate-100 sm:min-h-[42px] sm:min-w-[42px] sm:px-2 md:hidden"
                 >
-                  {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+                  {mobileMenuOpen ? <X className="h-4 w-4 sm:h-5 sm:w-5" /> : <Menu className="h-4 w-4 sm:h-5 sm:w-5" />}
                 </button>
               </div>
             </div>
@@ -238,13 +276,20 @@ export function Layout({ children }: { children: React.ReactNode }) {
             )}
           </header>
 
+          <div className="shrink-0">
+            <OfflineStatusBanner />
+            <AccessibilityQuickToolbar />
+          </div>
+
           {/* Main Workspace */}
           <main
             id="main-content"
             tabIndex={-1}
-            className="mx-auto w-full max-w-4xl flex-1 px-3 py-5 pb-24 sm:px-6 md:py-7 md:pb-10"
+            className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain md:overflow-visible"
           >
-            {children}
+            <div className="mx-auto w-full max-w-4xl px-3 py-5 pb-6 sm:px-6 md:py-7 md:pb-10">
+              {children}
+            </div>
           </main>
         </div>
       </div>
@@ -252,15 +297,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile bottom navigation"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-xs md:hidden print:hidden"
+        className="z-40 shrink-0 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xs md:hidden print:hidden"
       >
         <div className="grid grid-cols-5">
           {[
             { to: '/', label: t.nav.bottomHome, icon: Home, end: true },
             { to: '/journey-planner', label: t.nav.bottomPlanner, icon: Route },
             { to: '/visual-navigator', label: t.nav.bottomVisual, icon: Camera },
+            { to: '/announcement-interpreter', label: t.nav.bottomAudio, icon: Volume2 },
             { to: '/assistant', label: t.nav.bottomAssistant, icon: Bot },
-            { to: '/preferences', label: t.nav.bottomPreferences, icon: SlidersHorizontal },
           ].map((tab) => {
             const Icon = tab.icon;
             return (

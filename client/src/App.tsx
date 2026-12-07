@@ -6,7 +6,9 @@ import { AboutPage } from '@/pages/AboutPage';
 import { AnnouncementInterpreterPage } from '@/pages/AnnouncementInterpreterPage';
 import { AssistanceCardPage } from '@/pages/AssistanceCardPage';
 import { AssistantPage } from '@/pages/AssistantPage';
+import { EmergencyAssistancePage } from '@/pages/EmergencyAssistancePage';
 import { HomePage } from '@/pages/HomePage';
+import { IndoorNavigationPage } from '@/pages/IndoorNavigationPage';
 import { IssueReportPage } from '@/pages/IssueReportPage';
 import { JourneyPlannerPage } from '@/pages/JourneyPlannerPage';
 import { JourneyRecoveryPage } from '@/pages/JourneyRecoveryPage';
@@ -22,6 +24,7 @@ export function App() {
             <Routes>
               <RouterRoute path="/" element={<HomePage />} />
               <RouterRoute path="/journey-planner" element={<JourneyPlannerPage />} />
+              <RouterRoute path="/indoor-navigation" element={<IndoorNavigationPage />} />
               <RouterRoute path="/visual-navigator" element={<VisualNavigatorPage />} />
               <RouterRoute
                 path="/announcement-interpreter"
@@ -31,6 +34,7 @@ export function App() {
               <RouterRoute path="/journey-recovery" element={<JourneyRecoveryPage />} />
               <RouterRoute path="/assistance-card" element={<AssistanceCardPage />} />
               <RouterRoute path="/report-issue" element={<IssueReportPage />} />
+              <RouterRoute path="/emergency-assistance" element={<EmergencyAssistancePage />} />
               <RouterRoute path="/preferences" element={<PreferencesPage />} />
               <RouterRoute path="/about" element={<AboutPage />} />
               <RouterRoute path="*" element={<Navigate to="/" replace />} />

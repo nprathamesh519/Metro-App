@@ -11,12 +11,14 @@ import type {
 } from '../../../shared/types.js';
 import { AppError } from '../middleware/errorHandler.js';
 import type { GeminiService } from '../services/geminiService.js';
+import { RecoveryEngine } from '../services/recoveryEngine.js';
 import type { RouteEngine } from '../services/routeEngine.js';
 import type { TransitRepository } from '../services/transitRepository.js';
 
 export interface TransitRouterDeps {
   repo: TransitRepository;
   routeEngine: RouteEngine;
+  recoveryEngine?: RecoveryEngine;
   geminiService: GeminiService;
 }
 
@@ -101,24 +103,29 @@ export function createTransitRouter(deps: TransitRouterDeps): Router {
         },
       };
 
-      const route = deps.routeEngine.calculateRoute(
-        validated.currentStationId,
-        validated.destinationId,
-        {
-          avoidStairs: context.accessibility.avoidStairs,
-          preferStepFree: context.accessibility.preferStepFree,
-          minimizeWalking: context.accessibility.minimizeWalking,
-        },
-      );
+      const engine = deps.recoveryEngine ?? new RecoveryEngine(deps.repo, deps.routeEngine);
+      const recoveryPlan = engine.buildRecoveryPlan({
+        currentStationId: validated.currentStationId,
+        destinationId: validated.destinationId,
+        originalOriginId: validated.originalOriginId,
+        originalDestinationId: validated.originalDestinationId,
+        currentLineId: validated.currentLineId,
+        travelDirection: validated.travelDirection,
+        lastKnownStationId: validated.lastKnownStationId,
+        customNote: validated.customNote,
+        scenario: validated.scenario,
+        context,
+      });
 
       let explanation = null;
       let explanationUnavailableReason: string | undefined;
 
-      if (deps.geminiService.isConfigured()) {
+      if (recoveryPlan.route && deps.geminiService.isConfigured()) {
         try {
           explanation = await deps.geminiService.explainJourneyRecovery({
             scenario: validated.scenario,
-            route,
+            route: recoveryPlan.route,
+            recovery: recoveryPlan.recovery,
             context,
             signal: controller.signal,
           });
@@ -128,6 +135,8 @@ export function createTransitRouter(deps: TransitRouterDeps): Router {
               ? aiErr.message
               : 'Gemini recovery explanation is temporarily unavailable.';
         }
+      } else if (!recoveryPlan.route) {
+        explanationUnavailableReason = undefined;
       } else {
         explanationUnavailableReason =
           'Gemini AI credentials are not configured; deterministic recovery route is shown.';
@@ -135,7 +144,9 @@ export function createTransitRouter(deps: TransitRouterDeps): Router {
 
       const payload: JourneyRecoveryResponse = {
         scenario: validated.scenario,
-        route,
+        route: recoveryPlan.route,
+        recovery: recoveryPlan.recovery,
+        stationInfo: recoveryPlan.stationInfo,
         explanation,
         ...(explanationUnavailableReason ? { explanationUnavailableReason } : {}),
       };

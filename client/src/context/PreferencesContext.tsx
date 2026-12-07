@@ -13,9 +13,16 @@ import type {
   PassengerMobilityContext,
   PassengerPreferences,
   PassengerProfileId,
+  SpeechRatePreference,
   SupportedLanguage,
 } from '@shared/types';
 import { TRANSLATIONS, type TranslationDictionary } from '@/i18n/translations';
+import {
+  readSavedJourneys,
+  saveOrUpdateSavedJourney,
+  writeSavedJourneys,
+  type SavedJourneyRecord,
+} from '@/utils/offlineStorage';
 
 const PREFERENCES_STORAGE_KEY = 'metromitra.preferences.v1';
 const JOURNEY_DRAFT_STORAGE_KEY = 'metromitra.journeyDraft.v1';
@@ -32,7 +39,14 @@ export type AccessibilityFlagKey =
   | 'minimizeWalking'
   | 'simplifiedInstructions'
   | 'largeText'
-  | 'voiceAssistance';
+  | 'voiceAssistance'
+  | 'wheelchairUser'
+  | 'extraTransferTime'
+  | 'staffAssistanceNeeded'
+  | 'highContrast'
+  | 'screenReaderFriendly'
+  | 'hearingImpaired'
+  | 'visualAlerts';
 
 function loadPreferencesFromStorage(): PassengerPreferences {
   if (typeof window === 'undefined') {
@@ -52,6 +66,11 @@ function loadPreferencesFromStorage(): PassengerPreferences {
       ? (parsed.language as SupportedLanguage)
       : DEFAULT_PASSENGER_PREFERENCES.language;
 
+    const speechRate: SpeechRatePreference =
+      parsed.speechRate === 'slow' || parsed.speechRate === 'normal' || parsed.speechRate === 'fast'
+        ? parsed.speechRate
+        : 'normal';
+
     return {
       profile: validProfile,
       avoidStairs: Boolean(parsed.avoidStairs),
@@ -60,6 +79,14 @@ function loadPreferencesFromStorage(): PassengerPreferences {
       simplifiedInstructions: Boolean(parsed.simplifiedInstructions),
       largeText: Boolean(parsed.largeText),
       voiceAssistance: Boolean(parsed.voiceAssistance),
+      wheelchairUser: Boolean(parsed.wheelchairUser),
+      extraTransferTime: Boolean(parsed.extraTransferTime),
+      staffAssistanceNeeded: Boolean(parsed.staffAssistanceNeeded),
+      highContrast: Boolean(parsed.highContrast),
+      screenReaderFriendly: Boolean(parsed.screenReaderFriendly),
+      hearingImpaired: Boolean(parsed.hearingImpaired),
+      visualAlerts: Boolean(parsed.visualAlerts),
+      speechRate,
       language: validLanguage,
       updatedAt:
         typeof parsed.updatedAt === 'string'
@@ -160,12 +187,19 @@ interface PreferencesContextValue {
   announcement: string;
   journeyDraft: DraftJourneyContext | null;
   offlineJourney: OfflineJourneyRecord | null;
+  savedJourneys: SavedJourneyRecord[];
+  storageQuotaWarning: boolean;
   setLanguage: (language: SupportedLanguage) => void;
+  setSpeechRate: (speechRate: SpeechRatePreference) => void;
   selectProfile: (profile: PassengerProfileId, applySuggestedDefaults: boolean) => void;
   toggleFlag: (flag: AccessibilityFlagKey) => void;
   resetPreferences: () => void;
   saveJourneyDraft: (origin: string, destination: string, originId?: string, destinationId?: string) => void;
   saveSuccessfulJourneyPlan: (route: DeterministicRouteResult) => void;
+  saveNamedJourney: (route: DeterministicRouteResult, customLabel?: string) => boolean;
+  renameSavedJourney: (id: string, newLabel: string) => void;
+  deleteSavedJourney: (id: string) => void;
+  updateSavedJourneyRoute: (id: string, route: DeterministicRouteResult) => void;
   startJourney: (route: DeterministicRouteResult) => void;
   updateCurrentStation: (stationId: string, stationName: string, stage?: JourneyStage) => void;
   clearJourneyDraft: () => void;
@@ -186,12 +220,21 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
   const [offlineJourney, setOfflineJourney] = useState<OfflineJourneyRecord | null>(
     loadOfflineJourneyFromStorage,
   );
+  const [savedJourneys, setSavedJourneys] = useState<SavedJourneyRecord[]>(readSavedJourneys);
+  const [storageQuotaWarning, setStorageQuotaWarning] = useState(false);
   const [announcement, setAnnouncement] = useState('');
 
   useEffect(() => {
     document.documentElement.lang = preferences.language;
     document.documentElement.dataset.textScale = preferences.largeText ? 'large' : 'standard';
-  }, [preferences.language, preferences.largeText]);
+    document.documentElement.dataset.contrast = preferences.highContrast ? 'high' : 'standard';
+    document.documentElement.dataset.screenReaderMode = preferences.screenReaderFriendly ? 'on' : 'off';
+  }, [
+    preferences.highContrast,
+    preferences.language,
+    preferences.largeText,
+    preferences.screenReaderFriendly,
+  ]);
 
   const persistPreferences = useCallback((next: PassengerPreferences, statusMessage?: string) => {
     setPreferences(next);
@@ -229,6 +272,18 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
         updatedAt: new Date().toISOString(),
       };
       persistPreferences(next, `${TRANSLATIONS[language].languages[language]}`);
+    },
+    [persistPreferences, preferences],
+  );
+
+  const setSpeechRate = useCallback(
+    (speechRate: SpeechRatePreference) => {
+      const next: PassengerPreferences = {
+        ...preferences,
+        speechRate,
+        updatedAt: new Date().toISOString(),
+      };
+      persistPreferences(next, TRANSLATIONS[preferences.language].preferencesPage.savedBanner);
     },
     [persistPreferences, preferences],
   );
@@ -312,7 +367,63 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
     } catch {
       // Ignore storage errors gracefully
     }
+    const res = saveOrUpdateSavedJourney(route, undefined, route.verificationDate);
+    setSavedJourneys(res.records);
+    setStorageQuotaWarning(res.quotaError);
   }, []);
+
+  const saveNamedJourney = useCallback((route: DeterministicRouteResult, customLabel?: string) => {
+    if (!route.reachable) {
+      return false;
+    }
+    const res = saveOrUpdateSavedJourney(route, customLabel, route.verificationDate);
+    setSavedJourneys(res.records);
+    setStorageQuotaWarning(res.quotaError);
+    return res.ok;
+  }, []);
+
+  const renameSavedJourney = useCallback(
+    (id: string, newLabel: string) => {
+      const clean = newLabel.trim().slice(0, 120);
+      if (!clean) return;
+      const next = savedJourneys.map((item) =>
+        item.id === id ? { ...item, label: clean } : item,
+      );
+      const res = writeSavedJourneys(next);
+      setSavedJourneys(res.records);
+      setStorageQuotaWarning(res.quotaError);
+    },
+    [savedJourneys],
+  );
+
+  const deleteSavedJourney = useCallback(
+    (id: string) => {
+      const next = savedJourneys.filter((item) => item.id !== id);
+      const res = writeSavedJourneys(next);
+      setSavedJourneys(res.records);
+      setStorageQuotaWarning(res.quotaError);
+    },
+    [savedJourneys],
+  );
+
+  const updateSavedJourneyRoute = useCallback(
+    (id: string, route: DeterministicRouteResult) => {
+      const next = savedJourneys.map((item) =>
+        item.id === id
+          ? {
+              ...item,
+              route,
+              savedAt: new Date().toISOString(),
+              datasetVersion: route.verificationDate,
+            }
+          : item,
+      );
+      const res = writeSavedJourneys(next);
+      setSavedJourneys(res.records);
+      setStorageQuotaWarning(res.quotaError);
+    },
+    [savedJourneys],
+  );
 
   const startJourney = useCallback(
     (route: DeterministicRouteResult) => {
@@ -370,6 +481,14 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
         simplifiedInstructions: preferences.simplifiedInstructions,
         largeText: preferences.largeText,
         voiceAssistance: preferences.voiceAssistance,
+        wheelchairUser: Boolean(preferences.wheelchairUser),
+        extraTransferTime: Boolean(preferences.extraTransferTime),
+        staffAssistanceNeeded: Boolean(preferences.staffAssistanceNeeded),
+        highContrast: Boolean(preferences.highContrast),
+        screenReaderFriendly: Boolean(preferences.screenReaderFriendly),
+        hearingImpaired: Boolean(preferences.hearingImpaired),
+        visualAlerts: Boolean(preferences.visualAlerts),
+        speechRate: preferences.speechRate ?? 'normal',
       },
       journey: {
         originId: journeyDraft?.originId,
@@ -393,12 +512,19 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
       announcement,
       journeyDraft,
       offlineJourney,
+      savedJourneys,
+      storageQuotaWarning,
       setLanguage,
+      setSpeechRate,
       selectProfile,
       toggleFlag,
       resetPreferences,
       saveJourneyDraft,
       saveSuccessfulJourneyPlan,
+      saveNamedJourney,
+      renameSavedJourney,
+      deleteSavedJourney,
+      updateSavedJourneyRoute,
       startJourney,
       updateCurrentStation,
       clearJourneyDraft,
@@ -413,10 +539,17 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
       preferences,
       resetPreferences,
       saveJourneyDraft,
+      saveNamedJourney,
       saveSuccessfulJourneyPlan,
+      savedJourneys,
+      renameSavedJourney,
+      deleteSavedJourney,
+      updateSavedJourneyRoute,
       selectProfile,
       setLanguage,
+      setSpeechRate,
       startJourney,
+      storageQuotaWarning,
       toggleFlag,
       updateCurrentStation,
     ],

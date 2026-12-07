@@ -9,18 +9,67 @@
   }
 
   html[data-text-scale='large'] {
-    font-size: 18px;
+    font-size: 19px;
   }
 
   body {
     background-color: #F8FAFC;
     color: #0F172A;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   :focus-visible {
-    outline: 2px solid #0F766E;
+    outline: 3px solid #7C3AED;
     outline-offset: 2px;
+  }
+}
+
+/* High-Contrast Accessibility Theme (WCAG AAA-oriented surface contrast) */
+html[data-contrast='high'] body {
+  background-color: #FFFFFF;
+  color: #000000;
+}
+
+html[data-contrast='high'] :focus-visible {
+  outline: 3px solid #000000;
+  box-shadow: 0 0 0 5px #FACC15;
+}
+
+html[data-contrast='high'] .bg-white,
+html[data-contrast='high'] .bg-slate-50,
+html[data-contrast='high'] .bg-slate-50\/70 {
+  background-color: #FFFFFF !important;
+  color: #000000 !important;
+}
+
+html[data-contrast='high'] .border-slate-200,
+html[data-contrast='high'] .border-slate-300,
+html[data-contrast='high'] .border-slate-100 {
+  border-color: #000000 !important;
+  border-width: 2px !important;
+}
+
+html[data-contrast='high'] .text-slate-500,
+html[data-contrast='high'] .text-slate-600,
+html[data-contrast='high'] .text-slate-700 {
+  color: #0F172A !important;
+  font-weight: 500;
+}
+
+html[data-contrast='high'] a,
+html[data-contrast='high'] button[role='switch'] {
+  text-decoration-thickness: 2px;
+}
+
+/* Reduced motion support for vestibular & comfort needs */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

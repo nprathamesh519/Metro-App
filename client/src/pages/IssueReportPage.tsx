@@ -10,6 +10,7 @@ import {
   Loader2,
   Mic,
   Share2,
+  ShieldAlert,
   ShieldCheck,
   Square,
   Trash2,
@@ -23,6 +24,7 @@ import { useSpeechRecognition } from '@/hooks/useSpeechRecognition';
 import { useStations } from '@/hooks/useStations';
 import { CameraCaptureModal } from '@/components/CameraCaptureModal';
 import { OfflineAiNotice } from '@/components/OfflineAiNotice';
+import { Link } from 'react-router-dom';
 import { StatusBadge } from '@/components/StatusBadge';
 import { prepareImageForUpload, type PreparedImagePayload } from '@/utils/imageCompression';
 
@@ -233,6 +235,18 @@ export function IssueReportPage() {
           <ShieldCheck className="h-4 w-4 shrink-0 text-[#0F766E]" aria-hidden="true" />
           <span>{t.issueReportPage.draftOnlyNotice}</span>
         </p>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#EA4335]/35 bg-[#EA4335]/8 px-3.5 py-2.5 text-xs">
+          <span className="flex items-center gap-2 font-semibold text-[#991B1B]">
+            <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{t.emergencyPage.topBannerUrgent}</span>
+          </span>
+          <Link
+            to="/emergency-assistance"
+            className="inline-flex min-h-[34px] items-center rounded-lg bg-[#EA4335] px-3 py-1 font-bold text-white hover:bg-red-700"
+          >
+            {t.nav.emergencyAssistance}
+          </Link>
+        </div>
       </section>
 
       <OfflineAiNotice />

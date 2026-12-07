@@ -5,7 +5,10 @@ import {
   CheckCircle2,
   Loader2,
   Mic,
+  Pause,
+  Play,
   RefreshCw,
+  RotateCcw,
   ShieldCheck,
   Square,
   Trash2,
@@ -25,13 +28,21 @@ import {
   type PreparedAudioPayload,
 } from '@/utils/audioRecording';
 import { formatBytes } from '@/utils/imageCompression';
+import {
+  readLastAudioSummary,
+  saveLastAudioSummary,
+  type SavedAudioTranscriptRecord,
+} from '@/utils/offlineStorage';
 
 const MAX_RECORD_SECONDS = 45;
 
 export function AnnouncementInterpreterPage() {
   const { preferences, buildMobilityContext, t } = usePreferences();
   const { isOnline, capabilities } = useCapabilities();
-  const speech = useSpeechSynthesis(preferences.language);
+  const speech = useSpeechSynthesis(preferences.language, {
+    ratePreference: preferences.speechRate ?? 'normal',
+  });
+  const highVisualAlert = Boolean(preferences.hearingImpaired || preferences.visualAlerts);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
@@ -42,6 +53,9 @@ export function AnnouncementInterpreterPage() {
 
   const [recording, setRecording] = useState(false);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [lastSavedSummary, setLastSavedSummary] = useState<SavedAudioTranscriptRecord | null>(() =>
+    readLastAudioSummary(),
+  );
   const [preparedAudio, setPreparedAudio] = useState<PreparedAudioPayload | null>(null);
   const [question, setQuestion] = useState('');
   const [analyzing, setAnalyzing] = useState(false);
@@ -211,6 +225,8 @@ export function AnnouncementInterpreterPage() {
         throw new Error(body.error?.message || `Audio analysis failed (${res.status}).`);
       }
       setResult(body);
+      saveLastAudioSummary(body.announcement);
+      setLastSavedSummary(readLastAudioSummary());
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {
         setError(t.audioPage.cancelledMessage);
@@ -233,7 +249,31 @@ export function AnnouncementInterpreterPage() {
         </p>
       </section>
 
-      <OfflineAiNotice />
+      <OfflineAiNotice reason={t.audioPage.offlineReason} />
+
+      {!isOnline && !result && lastSavedSummary && (
+        <section
+          aria-label={t.audioPage.lastSavedSummaryTitle}
+          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6"
+        >
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            {t.audioPage.lastSavedSummaryTitle}
+          </p>
+          <p className="mt-2 text-base font-bold text-slate-900">
+            {lastSavedSummary.translatedSummary}
+          </p>
+          <p className="mt-1.5 text-xs text-slate-600">
+            {lastSavedSummary.transcriptOrSummary}
+          </p>
+          {lastSavedSummary.recommendedNextAction.length > 0 && (
+            <ul className="mt-2.5 list-disc space-y-1 pl-4 text-xs font-medium text-slate-800">
+              {lastSavedSummary.recommendedNextAction.map((action, idx) => (
+                <li key={idx}>{action}</li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       {capabilities && !capabilities.gemini.configured && (
         <section
@@ -400,32 +440,90 @@ export function AnnouncementInterpreterPage() {
                 </span>
               </div>
 
-              {speech.supported && speech.voiceAvailable && (
-                speech.speaking ? (
-                  <button
-                    type="button"
-                    onClick={speech.stop}
-                    className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#EA4335] px-3.5 py-2 text-xs font-semibold text-white"
-                  >
-                    <Square className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{t.aiGuidance.stopVoice}</span>
-                  </button>
-                ) : (
+              {speech.supported && speech.voiceAvailable ? (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {!speech.speaking ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        speech.play(
+                          `${result.announcement.translatedSummary}. ${result.announcement.recommendedNextAction.join('. ')}`,
+                        )
+                      }
+                      className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#7C3AED] bg-[#7C3AED]/8 px-3.5 py-2 text-xs font-semibold text-[#7C3AED]"
+                    >
+                      <Volume2 className="h-4 w-4" aria-hidden="true" />
+                      <span>{t.aiGuidance.playVoice}</span>
+                    </button>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={speech.paused ? speech.resume : speech.pause}
+                        className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800"
+                      >
+                        {speech.paused ? (
+                          <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                        ) : (
+                          <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                        )}
+                        <span>
+                          {speech.paused ? t.quickToolbar.resumeBtn : t.quickToolbar.pauseBtn}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={speech.stop}
+                        className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[#EA4335] px-3 py-2 text-xs font-semibold text-white"
+                      >
+                        <Square className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{t.aiGuidance.stopVoice}</span>
+                      </button>
+                    </>
+                  )}
                   <button
                     type="button"
                     onClick={() =>
-                      speech.play(
+                      speech.repeat(
                         `${result.announcement.translatedSummary}. ${result.announcement.recommendedNextAction.join('. ')}`,
                       )
                     }
-                    className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#0F766E] bg-[#0F766E]/8 px-3.5 py-2 text-xs font-semibold text-[#0F766E]"
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700"
                   >
-                    <Volume2 className="h-4 w-4" aria-hidden="true" />
-                    <span>{t.aiGuidance.playVoice}</span>
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{t.quickToolbar.repeatBtn}</span>
                   </button>
-                )
+                </div>
+              ) : (
+                <span className="text-xs font-medium text-amber-800">
+                  {t.aiGuidance.voiceUnavailable}
+                </span>
               )}
             </div>
+
+            {highVisualAlert && (
+              <div
+                role="status"
+                className="mt-4 rounded-xl border-2 border-[#7C3AED] bg-[#7C3AED]/10 p-3.5 text-sm font-bold text-slate-900"
+              >
+                <div className="flex items-center gap-2">
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-[#7C3AED]" aria-hidden="true" />
+                  <span>{t.audioPage.visualAlertBanner}</span>
+                </div>
+                {result.announcement.mentionedStationsOrPlatforms.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {result.announcement.mentionedStationsOrPlatforms.map((item) => (
+                      <span
+                        key={item}
+                        className="rounded-lg border border-[#7C3AED] bg-white px-2.5 py-1 text-xs font-bold text-[#7C3AED]"
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
 
             {result.announcement.clarificationPrompt && (
               <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-[#FBBC05]/50 bg-[#FBBC05]/15 p-3.5 text-sm text-[#713F12]">

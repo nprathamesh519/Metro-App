@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
+  AlertTriangle,
   Camera,
   ChevronDown,
   Loader2,
@@ -8,6 +9,7 @@ import {
   RefreshCw,
   Send,
   ShieldCheck,
+  Sparkles,
   Square,
   Trash2,
   Upload,
@@ -19,17 +21,25 @@ import type {
   ConversationHistoryTurn,
   JourneyStage,
   PassengerMobilityContext,
+  SupportedLanguage,
 } from '@shared/types';
 import { useCapabilities } from '@/context/CapabilitiesContext';
 import { usePreferences } from '@/context/PreferencesContext';
 import { useSpeechRecognition } from '@/hooks/useSpeechRecognition';
-import { AiGuidanceCards } from '@/components/AiGuidanceCards';
 import { CameraCaptureModal } from '@/components/CameraCaptureModal';
 import { OfflineAiNotice } from '@/components/OfflineAiNotice';
+import { StatusBadge } from '@/components/StatusBadge';
+import { VisualAnalysisResults } from '@/components/VisualAnalysisResults';
 import {
+  formatBytes,
   prepareImageForUpload,
   type PreparedImagePayload,
 } from '@/utils/imageCompression';
+import {
+  readLastVisualSummary,
+  saveLastVisualSummary,
+  type SavedVisualSummaryRecord,
+} from '@/utils/offlineStorage';
 
 export function VisualNavigatorPage() {
   const { preferences, journeyDraft, buildMobilityContext, t } = usePreferences();
@@ -54,6 +64,9 @@ export function VisualNavigatorPage() {
   const [result, setResult] = useState<AiApiResponse | null>(null);
   const [history, setHistory] = useState<ConversationHistoryTurn[]>([]);
   const [lastSubmittedQuestion, setLastSubmittedQuestion] = useState<string | undefined>(undefined);
+  const [lastSavedSummary, setLastSavedSummary] = useState<SavedVisualSummaryRecord | null>(() =>
+    readLastVisualSummary(),
+  );
 
   useEffect(() => {
     return () => {
@@ -64,11 +77,13 @@ export function VisualNavigatorPage() {
     };
   }, [preparedImage]);
 
-  const buildContext = (): PassengerMobilityContext =>
-    buildMobilityContext({
+  const buildContext = (langOverride?: SupportedLanguage): PassengerMobilityContext => ({
+    ...buildMobilityContext({
       journeyStage,
       currentStation: currentStation.trim() || journeyDraft?.currentStation,
-    });
+    }),
+    ...(langOverride ? { language: langOverride } : {}),
+  });
 
   const processImageFile = async (file: File) => {
     setError(null);
@@ -136,7 +151,11 @@ export function VisualNavigatorPage() {
     setError(null);
   };
 
-  const runAnalysis = async (promptText?: string, isFollowUp = false) => {
+  const runAnalysis = async (
+    promptText?: string,
+    isFollowUp = false,
+    langOverride?: SupportedLanguage,
+  ) => {
     if (!preparedImage) {
       setError(t.visualNavigatorPage.noImageSelectedError);
       return;
@@ -162,7 +181,7 @@ export function VisualNavigatorPage() {
             dataBase64: preparedImage.dataBase64,
           },
           question: cleanQuestion,
-          context: buildContext(),
+          context: buildContext(langOverride),
           history: isFollowUp ? history.slice(-6) : [],
         }),
       });
@@ -176,6 +195,15 @@ export function VisualNavigatorPage() {
       }
 
       setResult(body);
+      saveLastVisualSummary({
+        language: body.guidance.language,
+        summary: body.guidance.summary,
+        nextActions: body.guidance.nextActions,
+        extractedTexts: (body.visualAnalysis?.extractedText ?? [])
+          .map((item) => item.translatedText || item.originalText)
+          .filter(Boolean),
+      });
+      setLastSavedSummary(readLastVisualSummary());
       const userTurnText = cleanQuestion || 'Analyze this transit image.';
       const nextHistory: ConversationHistoryTurn[] = [
         ...(isFollowUp ? history : []),
@@ -199,18 +227,46 @@ export function VisualNavigatorPage() {
 
   return (
     <div className="space-y-5">
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+      {/* A. Header: AI Visual Navigator */}
+      <section className="rounded-2xl border border-[#7C3AED]/25 bg-white p-5 shadow-xs sm:p-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusBadge tone="ai">{t.visualNavigatorPage.headerBadge}</StatusBadge>
+        </div>
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
           {t.visualNavigatorPage.title}
         </h1>
         <p className="mt-1 text-sm text-slate-600">{t.visualNavigatorPage.subtitle}</p>
         <p className="mt-3 flex items-center gap-2 text-xs text-slate-500">
-          <ShieldCheck className="h-4 w-4 shrink-0 text-[#0F766E]" aria-hidden="true" />
+          <ShieldCheck className="h-4 w-4 shrink-0 text-[#7C3AED]" aria-hidden="true" />
           <span>{t.visualNavigatorPage.privacyNote}</span>
         </p>
       </section>
 
-      <OfflineAiNotice />
+      <OfflineAiNotice reason={t.visualNavigatorPage.offlineReason} />
+
+      {!isOnline && !result && lastSavedSummary && (
+        <section
+          aria-label={t.visualNavigatorPage.lastSavedSummaryTitle}
+          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6"
+        >
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            {t.visualNavigatorPage.lastSavedSummaryTitle}
+          </p>
+          <p className="mt-2 text-base font-bold text-slate-900">{lastSavedSummary.summary}</p>
+          {lastSavedSummary.extractedTexts.length > 0 && (
+            <p className="mt-1.5 text-xs text-slate-600">
+              {lastSavedSummary.extractedTexts.join(' • ')}
+            </p>
+          )}
+          {lastSavedSummary.nextActions.length > 0 && (
+            <ul className="mt-2.5 list-disc space-y-1 pl-4 text-xs font-medium text-slate-800">
+              {lastSavedSummary.nextActions.map((action, idx) => (
+                <li key={idx}>{action}</li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       {capabilities && !capabilities.gemini.configured && (
         <section
@@ -221,7 +277,7 @@ export function VisualNavigatorPage() {
         </section>
       )}
 
-      {/* Clean Upload & Question Card */}
+      {/* B. Camera & Upload Area + C. Quick Questions */}
       <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
         <input
           ref={cameraInputRef}
@@ -246,7 +302,7 @@ export function VisualNavigatorPage() {
             type="button"
             disabled={preparingImage || analyzing}
             onClick={() => setCameraOpen(true)}
-            className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#0F766E] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0D655E] disabled:opacity-60"
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#7C3AED] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#6D28D9] disabled:opacity-60"
           >
             <Camera className="h-4 w-4" aria-hidden="true" />
             <span>
@@ -260,7 +316,7 @@ export function VisualNavigatorPage() {
             type="button"
             disabled={preparingImage || analyzing}
             onClick={() => uploadInputRef.current?.click()}
-            className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 disabled:opacity-60"
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50 disabled:opacity-60"
           >
             <Upload className="h-4 w-4" aria-hidden="true" />
             <span>{t.visualNavigatorPage.uploadImageBtn}</span>
@@ -271,7 +327,7 @@ export function VisualNavigatorPage() {
               type="button"
               disabled={analyzing}
               onClick={handleRemoveImage}
-              className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-semibold text-[#991B1B] hover:bg-red-100 disabled:opacity-60"
+              className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-semibold text-[#991B1B] hover:bg-red-100 disabled:opacity-60"
             >
               <Trash2 className="h-4 w-4" aria-hidden="true" />
               <span>{t.visualNavigatorPage.removeImageBtn}</span>
@@ -282,23 +338,74 @@ export function VisualNavigatorPage() {
         <p className="mt-2 text-xs text-slate-500">{t.visualNavigatorPage.supportedFormatsHint}</p>
 
         {preparedImage && (
-          <div className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-            <img
-              src={preparedImage.previewUrl}
-              alt={t.visualNavigatorPage.previewAlt}
-              className="max-h-64 w-full object-contain bg-slate-900/5"
-            />
-            <div className="border-t border-slate-200 px-3.5 py-1.5 text-xs text-slate-600">
-              <span className="truncate font-medium">{preparedImage.fileName}</span>
+          <div className="mt-4 space-y-3">
+            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+              <img
+                src={preparedImage.previewUrl}
+                alt={t.visualNavigatorPage.previewAlt}
+                className="max-h-72 w-full object-contain bg-slate-900/5"
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 px-3.5 py-2 text-xs text-slate-600">
+                <span className="truncate font-medium">{preparedImage.fileName}</span>
+                <span>
+                  {preparedImage.width}×{preparedImage.height} •{' '}
+                  {formatBytes(preparedImage.compressedBytes)}
+                </span>
+              </div>
             </div>
+
+            {/* Client Pre-Upload Image Quality Check Warning */}
+            {preparedImage.quality.status === 'warning' && (
+              <div
+                role="status"
+                className="rounded-xl border border-[#FBBC05]/60 bg-[#FBBC05]/15 p-3.5 text-xs text-[#713F12]"
+              >
+                <div className="flex items-start gap-2">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <div className="space-y-1">
+                    <p className="font-bold">{t.visualNavigatorPage.clientQualityTitle}</p>
+                    <p>
+                      {preparedImage.quality.issues
+                        .map((issue) => t.visualNavigatorPage.clientQualityIssues[issue])
+                        .join(' • ')}
+                    </p>
+                    <p className="font-semibold">{t.visualNavigatorPage.clientQualityTips}</p>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
-        <div className="mt-4">
+        {/* C. Quick Questions + Question Input + Voice Dictation */}
+        <div className="mt-4 space-y-2.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-xs font-semibold text-slate-600">
+              {t.visualNavigatorPage.quickQuestionsLabel}
+            </span>
+            {t.visualNavigatorPage.quickQuestions.map((chip) => {
+              const selected = question.trim() === chip;
+              return (
+                <button
+                  key={chip}
+                  type="button"
+                  onClick={() => setQuestion(chip)}
+                  className={`min-h-[36px] rounded-full border px-3.5 py-1 text-xs font-semibold transition-colors ${
+                    selected
+                      ? 'border-[#7C3AED] bg-[#7C3AED] text-white'
+                      : 'border-[#7C3AED]/30 bg-[#7C3AED]/8 text-[#6D28D9] hover:bg-[#7C3AED]/15'
+                  }`}
+                >
+                  {chip}
+                </button>
+              );
+            })}
+          </div>
+
           <label htmlFor="vision-question" className="block text-sm font-semibold text-slate-800">
             {t.visualNavigatorPage.questionLabel}
           </label>
-          <div className="mt-1 flex items-center gap-2">
+          <div className="flex items-center gap-2">
             <input
               id="vision-question"
               type="text"
@@ -373,17 +480,18 @@ export function VisualNavigatorPage() {
           </div>
         </details>
 
+        {/* D. Image Analysis Action & Loading */}
         <div className="mt-4 flex flex-wrap items-center gap-2.5">
           <button
             type="button"
             disabled={!isOnline || !preparedImage || preparingImage || analyzing}
             onClick={() => void runAnalysis(question, false)}
-            className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#4285F4] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#7C3AED] px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#6D28D9] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {analyzing ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
             ) : (
-              <Send className="h-4 w-4" aria-hidden="true" />
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
             )}
             <span>
               {analyzing ? t.visualNavigatorPage.analyzingBtn : t.visualNavigatorPage.analyzeBtn}
@@ -394,13 +502,23 @@ export function VisualNavigatorPage() {
             <button
               type="button"
               onClick={() => abortRef.current?.abort()}
-              className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
             >
               <XCircle className="h-4 w-4" aria-hidden="true" />
               <span>{t.visualNavigatorPage.cancelBtn}</span>
             </button>
           )}
         </div>
+
+        {analyzing && (
+          <div
+            role="status"
+            className="mt-3 flex items-center gap-2.5 rounded-xl border border-[#7C3AED]/25 bg-[#7C3AED]/8 px-3.5 py-2.5 text-xs font-semibold text-[#6D28D9]"
+          >
+            <Loader2 className="h-4 w-4 animate-spin shrink-0" aria-hidden="true" />
+            <span>{t.visualNavigatorPage.analyzingDetailStatus}</span>
+          </div>
+        )}
       </section>
 
       {error && (
@@ -412,7 +530,7 @@ export function VisualNavigatorPage() {
             <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
             <span>{error}</span>
           </div>
-          {preparedImage && !analyzing && (
+          {preparedImage && isOnline && !analyzing && (
             <button
               type="button"
               onClick={() => void runAnalysis(lastSubmittedQuestion, history.length > 0)}
@@ -425,11 +543,36 @@ export function VisualNavigatorPage() {
         </section>
       )}
 
+      {/* E. Rich Visual Navigator Results */}
       {result && (
         <div className="space-y-5">
-          <AiGuidanceCards response={result} />
+          <VisualAnalysisResults
+            response={result}
+            analyzing={analyzing}
+            onChangeLanguageAndReanalyze={(newLang) =>
+              void runAnalysis(lastSubmittedQuestion, history.length > 0, newLang)
+            }
+          />
 
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+          {/* F. Follow-Up Chat */}
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+            {history.length > 2 && (
+              <div className="space-y-2 border-b border-slate-100 pb-3">
+                {history.slice(2).map((turn, idx) => (
+                  <div
+                    key={`${turn.role}-${idx}`}
+                    className={`rounded-xl px-3.5 py-2 text-xs ${
+                      turn.role === 'user'
+                        ? 'ml-6 bg-[#7C3AED]/10 font-semibold text-[#4C1D95]'
+                        : 'mr-6 bg-slate-100 text-slate-800'
+                    }`}
+                  >
+                    {turn.text}
+                  </div>
+                ))}
+              </div>
+            )}
+
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -471,7 +614,7 @@ export function VisualNavigatorPage() {
                 </div>
                 <button
                   type="submit"
-                  disabled={!followUpQuestion.trim() || analyzing}
+                  disabled={!isOnline || !followUpQuestion.trim() || analyzing}
                   className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#0D655E] disabled:opacity-50"
                 >
                   <Send className="h-4 w-4" aria-hidden="true" />
