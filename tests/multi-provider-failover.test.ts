@@ -646,3 +646,88 @@ test('Test 12 & 14: Alternative provider responses preserve transit evidence rul
     assert.equal(adminJson.providers.length, 7);
   });
 });
+
+test('Test 15: HTTP 404 model_not_found continues failover cleanly, Cloudflare chat.completion envelope parses, and non-route Ask uses station fallback', async () => {
+  const env = parseEnv({
+    NODE_ENV: 'test',
+    GROQ_API_KEY: 'test-groq-key',
+    GROQ_MODEL: 'openai/gpt-oss-120b',
+    CLOUDFLARE_ACCOUNT_ID: 'cf-acc-1',
+    CLOUDFLARE_API_TOKEN: 'cf-tok-1',
+    AI_MAX_RETRIES_PER_PROVIDER: '0',
+  });
+
+  // 1) Groq HTTP 404 fails over cleanly to Cloudflare returning OpenAI-style choices envelope
+  const cfMockFetch: typeof fetch = async (input) => {
+    const url = String(input);
+    if (url.includes('api.groq.com')) {
+      return new Response(
+        JSON.stringify({ error: { message: 'model_not_found', code: 'model_not_found' } }),
+        { status: 404, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    if (url.includes('api.cloudflare.com')) {
+      return new Response(
+        JSON.stringify({
+          success: true,
+          result: {
+            choices: [{ message: { content: makeGuidanceJson('Cloudflare choices envelope worked') } }],
+            usage: { prompt_tokens: 10, completion_tokens: 12, total_tokens: 22 },
+          },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    throw new Error('Unexpected fetch URL: ' + url);
+  };
+
+  const mgrCfEnvelope = new AiProviderManager({ env, fetchImpl: cfMockFetch });
+  const cfRes = await mgrCfEnvelope.execute({
+    payload: {
+      requestId: 'cf-envelope-1',
+      requiredCapabilities: ['text_generation', 'structured_json'],
+      systemInstruction: 'sys',
+      promptText: 'hi',
+    },
+  });
+  assert.equal(cfRes.provider, 'cloudflare');
+  assert.equal(cfRes.fallbackUsed, true);
+
+  // 2) Single-station accessibility Ask query falls back to verified station accessibility instead of 503
+  const downMgr = new AiProviderManager({
+    env,
+    adaptersOverride: {
+      groq: makeStubAdapter('groq', 'groq', 'groq', 'openai/gpt-oss-120b', async () => {
+        throw new ProviderExecutionError({ message: 'Groq 503', category: 'temporary_upstream', statusCode: 503 });
+      }),
+      cloudflare: makeStubAdapter(
+        'cloudflare',
+        'cloudflare',
+        'cloudflare',
+        '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+        async () => {
+          throw new ProviderExecutionError({ message: 'CF 503', category: 'temporary_upstream', statusCode: 503 });
+        },
+      ),
+    },
+  });
+
+  const repo = new TransitRepository(process.cwd());
+  const routeEngine = new RouteEngine(repo);
+  const executor = new TransitToolExecutor(repo, routeEngine);
+  const svc = new GoogleGeminiService(
+    env,
+    loadVerifiedSourceRefs(process.cwd()),
+    undefined,
+    executor,
+    repo,
+    downMgr,
+  );
+  const reply = await svc.generateAssistantReply({
+    message: 'Where is the lift at Vanaz station?',
+    context: SAMPLE_CONTEXT,
+  });
+  assert.equal(reply.agentResponse?.fallbackUsed, true);
+  assert.match(reply.guidance.summary, /Vanaz/i);
+  assert.match(reply.guidance.summary, /Lift/i);
+});

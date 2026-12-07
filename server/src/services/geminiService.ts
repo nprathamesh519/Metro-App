@@ -1103,8 +1103,8 @@ export class GoogleGeminiService implements GeminiService {
       this.providerManager.getDefaultTimeoutMs(),
     );
     const effectiveDeadlineMs = Math.min(
-      Math.max(effectiveTimeoutMs * 2, this.assistantBudgetMs),
-      32_000,
+      Math.max(effectiveTimeoutMs * 4, this.assistantBudgetMs, 42_000),
+      45_000,
     );
 
     const failoverRes = await this.providerManager.execute<{ parsed: T; usage?: AiUsageMetadata }>({
@@ -1237,6 +1237,13 @@ export class GoogleGeminiService implements GeminiService {
 
     let totalToolCalls = 0;
     let draftAnswerText = '';
+    let directValidatedGuidance: z.infer<typeof structuredAssistantGuidanceSchema> | null = null;
+    let directGuidanceMeta: {
+      provider: 'gemini-api' | 'vertex-ai' | 'groq' | 'cloudflare' | 'openrouter';
+      providerSlot?: string;
+      alternativeProviderUsed?: boolean;
+      model: string;
+    } | null = null;
     const failedSlotsInRequest = new Set<AiProviderSlotId>();
     const roundTimeoutMs = Math.min(
       this.timeoutMs,
@@ -1345,6 +1352,17 @@ export class GoogleGeminiService implements GeminiService {
           break;
         }
 
+        const isPostToolCleanRound = round > 0 && toolsExecuted.length > 0;
+        const roundSystemInstruction = isPostToolCleanRound
+          ? `${systemInstruction}\n\nVerified tool results are below. Respond ONLY with a valid JSON object matching this schema:\n${JSON.stringify(STRUCTURED_ASSISTANT_GUIDANCE_JSON_SCHEMA)}`
+          : systemInstruction;
+
+        const cleanPostToolPrompt = [
+          ...initialParts.map((p) => p.text).filter(Boolean),
+          `<EXECUTED_TOOL_RESULTS>\n${JSON.stringify(toolResultSummaries)}\n</EXECUTED_TOOL_RESULTS>`,
+          'Produce the final structured JSON answer strictly grounded in the executed tool results above.',
+        ].join('\n\n');
+
         const failoverRound = await this.providerManager.execute({
           callerSignal,
           timeoutMs: roundTimeoutMs,
@@ -1353,24 +1371,61 @@ export class GoogleGeminiService implements GeminiService {
           onAttemptFailed: (id) => failedSlotsInRequest.add(id),
           payload: {
             requestId: `${requestId}:r${round}`,
-            requiredCapabilities: roundCapabilities,
-            systemInstruction,
-            promptText: initialParts.map((p) => p.text).filter(Boolean).join('\n\n') || questionText,
+            requiredCapabilities: isPostToolCleanRound
+              ? ([
+                  'text_generation',
+                  'structured_json',
+                  'multilingual_text',
+                ] as AiCapability[])
+              : roundCapabilities,
+            systemInstruction: roundSystemInstruction,
+            promptText: isPostToolCleanRound
+              ? cleanPostToolPrompt
+              : initialParts.map((p) => p.text).filter(Boolean).join('\n\n') || questionText,
             ...(attachedImage ? { image: attachedImage } : {}),
             ...(attachedAudio ? { audio: attachedAudio } : {}),
-            conversationHistory: normalizedHistory,
-            functionDeclarations: genericDeclarations,
-            maxOutputTokens: 2048,
+            ...(isPostToolCleanRound
+              ? { jsonSchema: STRUCTURED_ASSISTANT_GUIDANCE_JSON_SCHEMA }
+              : {
+                  conversationHistory: normalizedHistory,
+                  functionDeclarations: genericDeclarations,
+                }),
+            maxOutputTokens: isPostToolCleanRound ? 4096 : 2048,
             temperature: 0.2,
-            geminiSdkPayload: {
-              contents: conversation,
-              config: {
-                systemInstruction,
-                temperature: 0.2,
-                maxOutputTokens: 2048,
-                tools: [{ functionDeclarations: TRANSIT_FUNCTION_DECLARATIONS }],
-              },
-            },
+            geminiSdkPayload: isPostToolCleanRound
+              ? {
+                  contents: [
+                    {
+                      role: 'user',
+                      parts: [
+                        ...initialParts,
+                        {
+                          text: `<EXECUTED_TOOL_RESULTS>\n${JSON.stringify(toolResultSummaries)}\n</EXECUTED_TOOL_RESULTS>`,
+                        },
+                      ],
+                    },
+                  ],
+                  config: {
+                    systemInstruction: buildSystemInstruction(
+                      context,
+                      this.verifiedSourceRefs,
+                      false,
+                    ),
+                    temperature: 0.2,
+                    maxOutputTokens: 4096,
+                    responseMimeType: 'application/json',
+                    responseJsonSchema: STRUCTURED_ASSISTANT_GUIDANCE_JSON_SCHEMA,
+                  },
+                }
+              : {
+                  contents: conversation,
+                  config: {
+                    systemInstruction: roundSystemInstruction,
+                    temperature: 0.2,
+                    maxOutputTokens: 2048,
+                    tools: [{ functionDeclarations: TRANSIT_FUNCTION_DECLARATIONS }],
+                  },
+                },
           },
         });
 
@@ -1384,6 +1439,26 @@ export class GoogleGeminiService implements GeminiService {
         const calls = sdkRaw.functionCalls ?? [];
         if (calls.length === 0) {
           draftAnswerText = sdkRaw.text?.trim() ?? '';
+          if (round > 0 && toolsExecuted.length > 0 && draftAnswerText) {
+            try {
+              const maybeParsed = JSON.parse(extractJsonTextFromModelOutput(draftAnswerText)) as unknown;
+              const checked = structuredAssistantGuidanceSchema.safeParse(maybeParsed);
+              if (checked.success) {
+                directValidatedGuidance = checked.data;
+                directGuidanceMeta = {
+                  provider: failoverRound.metaProvider,
+                  providerSlot: failoverRound.provider,
+                  alternativeProviderUsed:
+                    failoverRound.fallbackUsed &&
+                    failoverRound.metaProvider !== 'gemini-api' &&
+                    failoverRound.metaProvider !== 'vertex-ai',
+                  model: failoverRound.model,
+                };
+              }
+            } catch {
+              // Plain text draft response -> proceed to dedicated Synthesis step
+            }
+          }
           break;
         }
 
@@ -1559,19 +1634,41 @@ export class GoogleGeminiService implements GeminiService {
       ];
 
       const systemSynthInstruction = buildSystemInstruction(context, this.verifiedSourceRefs, false);
-      const { parsed: validatedRaw, meta } = await this.runStructuredJsonCall({
-        parts: synthesisParts,
-        systemInstruction: systemSynthInstruction,
-        jsonSchema: STRUCTURED_ASSISTANT_GUIDANCE_JSON_SCHEMA,
-        zodSchema: structuredAssistantGuidanceSchema,
-        maxOutputTokens: 4096,
-        callerSignal,
-        existingRequestId: requestId,
-        existingStartMs: startMs,
-        existingUsage: usageAcc,
-        skipProviderIds: failedSlotsInRequest,
-        onAttemptFailed: (id) => failedSlotsInRequest.add(id),
-      });
+      const synthResult = directValidatedGuidance && directGuidanceMeta
+        ? {
+            parsed: directValidatedGuidance,
+            meta: {
+              requestId,
+              model: directGuidanceMeta.model,
+              provider: directGuidanceMeta.provider,
+              providerSlot: directGuidanceMeta.providerSlot,
+              alternativeProviderUsed: directGuidanceMeta.alternativeProviderUsed,
+              latencyMs: Date.now() - startMs,
+              ...(usageAcc.seen
+                ? {
+                    usage: {
+                      promptTokens: usageAcc.promptTokens,
+                      candidateTokens: usageAcc.candidateTokens,
+                      totalTokens: usageAcc.totalTokens,
+                    },
+                  }
+                : {}),
+            },
+          }
+        : await this.runStructuredJsonCall({
+            parts: synthesisParts,
+            systemInstruction: systemSynthInstruction,
+            jsonSchema: STRUCTURED_ASSISTANT_GUIDANCE_JSON_SCHEMA,
+            zodSchema: structuredAssistantGuidanceSchema,
+            maxOutputTokens: 4096,
+            callerSignal,
+            existingRequestId: requestId,
+            existingStartMs: startMs,
+            existingUsage: usageAcc,
+            skipProviderIds: failedSlotsInRequest,
+            onAttemptFailed: (id) => failedSlotsInRequest.add(id),
+          });
+      const { parsed: validatedRaw, meta } = synthResult;
 
       const combinedRefs = new Set<string>([...this.verifiedSourceRefs, ...runtimeVerifiedRefs]);
       const { guidance, downgradedVerifiedClaims } = validateAndNormalizeGuidance(

@@ -551,7 +551,7 @@ export function buildDeterministicAssistantFallback(params: {
           : `${station.stationName} (${station.operationalStatus}): ${featureParts.length > 0 ? featureParts.join(', ') : 'Limited documented accessibility metadata'}. ${indoorNote}`;
 
     const nextActions = [
-      ...(params.indoorRoute?.steps?.map((s) => s.instruction[lang]) ?? []),
+      ...(params.indoorRoute?.steps?.map((s) => s.description) ?? []),
       localizedFallbackText(lang, 'staffConfirm'),
     ];
     const verifiedLine = `${station.stationName}: ${featureParts.join(', ') || station.operationalStatus} (${station.sourceRef})`;

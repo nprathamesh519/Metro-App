@@ -42,7 +42,7 @@ export const envSchema = z
     CLOUDFLARE_API_TOKEN: optionalNonEmptyString,
     CLOUDFLARE_MODEL: z.string().trim().min(1).default('@cf/meta/llama-3.3-70b-instruct-fp8-fast'),
     OPENROUTER_API_KEY: optionalNonEmptyString,
-    OPENROUTER_MODEL: z.string().trim().min(1).default('google/gemma-4-26b-a4b-it:free'),
+    OPENROUTER_MODEL: z.string().trim().min(1).default('nvidia/nemotron-3.5-super-vl:free'),
     AI_FALLBACK_ENABLED: z
       .enum(['true', 'false'])
       .optional()

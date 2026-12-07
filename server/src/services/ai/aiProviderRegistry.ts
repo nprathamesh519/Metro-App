@@ -47,6 +47,34 @@ export function extractJsonTextFromModelOutput(rawText: string): string {
   return trimmed;
 }
 
+/**
+ * Converts @google/genai Schema types (uppercase "OBJECT", "STRING", etc.)
+ * into standard draft-2020-12 JSON Schema lowercase types for OpenAI-compatible APIs (Groq, OpenRouter).
+ */
+function normalizeJsonSchemaForOpenAi(node: unknown): Record<string, unknown> {
+  if (!node || typeof node !== 'object' || Array.isArray(node)) {
+    return { type: 'object', properties: {} };
+  }
+  const src = node as Record<string, unknown>;
+  const out: Record<string, unknown> = {};
+  for (const [key, val] of Object.entries(src)) {
+    if (key === 'type' && typeof val === 'string') {
+      out.type = val.toLowerCase();
+    } else if (key === 'properties' && val && typeof val === 'object' && !Array.isArray(val)) {
+      const normalizedProps: Record<string, unknown> = {};
+      for (const [propKey, propSchema] of Object.entries(val as Record<string, unknown>)) {
+        normalizedProps[propKey] = normalizeJsonSchemaForOpenAi(propSchema);
+      }
+      out.properties = normalizedProps;
+    } else if (key === 'items' && val && typeof val === 'object') {
+      out.items = normalizeJsonSchemaForOpenAi(val);
+    } else {
+      out[key] = val;
+    }
+  }
+  return out;
+}
+
 function buildOpenAiMessages(payload: ProviderInvokePayload): Array<Record<string, unknown>> {
   const jsonConstraint = payload.jsonSchema
     ? `\n\nRespond ONLY with a valid JSON object strictly matching this JSON Schema:\n${JSON.stringify(payload.jsonSchema)}`
@@ -331,7 +359,9 @@ class GroqAdapter implements AiProviderAdapter {
           function: {
             name: fn.name,
             description: fn.description,
-            parameters: fn.parameters ?? { type: 'object', properties: {} },
+            parameters: normalizeJsonSchemaForOpenAi(
+              fn.parameters ?? { type: 'object', properties: {} },
+            ),
           },
         }));
       }
@@ -526,7 +556,9 @@ class OpenRouterAdapter implements AiProviderAdapter {
           function: {
             name: fn.name,
             description: fn.description,
-            parameters: fn.parameters ?? { type: 'object', properties: {} },
+            parameters: normalizeJsonSchemaForOpenAi(
+              fn.parameters ?? { type: 'object', properties: {} },
+            ),
           },
         }));
       }
@@ -553,10 +585,15 @@ class OpenRouterAdapter implements AiProviderAdapter {
     try {
       return await callOpenRouter(this.config.model);
     } catch (err) {
-      if (err instanceof ProviderExecutionError && err.statusCode === 404) {
-        const fallbackModels = ['google/gemma-4-26b-a4b-it:free', 'openrouter/free'].filter(
-          (m) => m !== this.config.model,
-        );
+      if (
+        err instanceof ProviderExecutionError &&
+        (err.statusCode === 404 || err.statusCode === 429)
+      ) {
+        const fallbackModels = [
+          'nvidia/nemotron-3.5-super-vl:free',
+          'openrouter/free',
+          'google/gemma-4-26b-a4b-it:free',
+        ].filter((m) => m !== this.config.model);
         for (const fallbackModel of fallbackModels) {
           try {
             return await callOpenRouter(fallbackModel);

@@ -64,66 +64,31 @@ export class AiFallbackEngine {
 
     const primaryConfiguredId = this.adapters.find((a) => a.config.configured)?.config.id;
 
-    for (let idx = 0; idx < candidates.length; idx += 1) {
-      const adapter = candidates[idx];
-      if (options.callerSignal?.aborted) {
-        throw new AppError('AI request was cancelled.', 499, 'REQUEST_CANCELLED');
-      }
-      if (Date.now() >= deadlineAtMs) {
-        break;
-      }
-
-      if (options.skipProviderIds?.has(adapter.config.id)) {
-        continue;
-      }
-
-      if (!adapter.config.configured) {
-        continue;
-      }
-      sawConfigured = true;
-
-      const capCheck = this.capabilityManager.supportsAll(
-        adapter.config,
-        options.payload.requiredCapabilities,
-      );
-      if (!capCheck.ok) {
-        continue;
-      }
-      sawCompatible = true;
-
-      const cbDecision = this.circuitBreaker.canAttempt(adapter.config.id);
-      if (!cbDecision.allowed) {
-        continue;
-      }
-
-      // If another healthy compatible candidate waits right behind this slot,
-      // fail over on the first error instead of burning latency retrying a flaky slot.
-      const hasAlternativeCandidate = candidates.slice(idx + 1).some((nextAdapter) => {
-        if (options.skipProviderIds?.has(nextAdapter.config.id)) return false;
-        if (!nextAdapter.config.configured) return false;
-        if (
-          !this.capabilityManager.supportsAll(
-            nextAdapter.config,
-            options.payload.requiredCapabilities,
-          ).ok
-        ) {
-          return false;
-        }
-        return this.circuitBreaker.getStatus(nextAdapter.config.id).state !== 'OPEN';
-      });
-
+    const attemptCandidate = async (
+      adapter: AiProviderAdapter,
+      isHalfOpenProbe: boolean,
+      hasAlternativeCandidate: boolean,
+    ): Promise<
+      { ok: true; res: AiNormalizedResponse<T> } | { ok: false; error: ProviderExecutionError }
+    > => {
       attemptedProviders.push(adapter.config.id);
       const attemptStartMs = Date.now();
 
       try {
+        const isMultimodal = Boolean(options.payload.image || options.payload.audio);
+        const fastSlotCapMs = isMultimodal ? 13_000 : 9_000;
+        const slotTimeoutMs = hasAlternativeCandidate
+          ? Math.min(options.timeoutMs, fastSlotCapMs)
+          : options.timeoutMs;
+
         const result = await this.retryManager.executeWithRetry<T>({
           deadlineAtMs,
           signal: options.callerSignal,
-          maxRetriesOverride: cbDecision.isHalfOpenProbe || hasAlternativeCandidate ? 0 : undefined,
+          maxRetriesOverride: isHalfOpenProbe || hasAlternativeCandidate ? 0 : undefined,
           work: async () => {
             const perCallController = new AbortController();
             const remainingBudget = Math.max(100, deadlineAtMs - Date.now());
-            const effectiveTimeoutMs = Math.min(options.timeoutMs, remainingBudget);
+            const effectiveTimeoutMs = Math.min(slotTimeoutMs, remainingBudget);
             const timeoutHandle = setTimeout(
               () => perCallController.abort('timeout'),
               effectiveTimeoutMs,
@@ -173,7 +138,6 @@ export class AiFallbackEngine {
           },
         });
 
-        // Validate succeeded
         const callLatency = Date.now() - attemptStartMs;
         const isFallback =
           attemptedProviders.length > 1 ||
@@ -187,16 +151,19 @@ export class AiFallbackEngine {
         this.usageTracker.recordSuccess(adapter.config.id, adapter.config.model, usage);
 
         return {
-          success: true,
-          provider: adapter.config.id,
-          providerFamily: adapter.config.family,
-          metaProvider: adapter.config.metaProvider,
-          model: adapter.config.model,
-          response: result,
-          usage,
-          latencyMs: Date.now() - startMs,
-          fallbackUsed: isFallback,
-          attemptedProviders,
+          ok: true,
+          res: {
+            success: true,
+            provider: adapter.config.id,
+            providerFamily: adapter.config.family,
+            metaProvider: adapter.config.metaProvider,
+            model: adapter.config.model,
+            response: result,
+            usage,
+            latencyMs: Date.now() - startMs,
+            fallbackUsed: isFallback,
+            attemptedProviders,
+          },
         };
       } catch (rawErr) {
         const classified = classifyProviderError(rawErr);
@@ -215,8 +182,82 @@ export class AiFallbackEngine {
         this.healthMonitor.recordFailure(adapter.config.id, classified.category, callLatency);
         this.usageTracker.recordFailure(adapter.config.id);
         options.onAttemptFailed?.(adapter.config.id);
-        lastError = classified;
-        // Continue through remaining fallback providers even if one provider rejected schema/model (400/404)
+        return { ok: false, error: classified };
+      }
+    };
+
+    const cooldownBypassPool: AiProviderAdapter[] = [];
+
+    for (let idx = 0; idx < candidates.length; idx += 1) {
+      const adapter = candidates[idx];
+      if (options.callerSignal?.aborted) {
+        throw new AppError('AI request was cancelled.', 499, 'REQUEST_CANCELLED');
+      }
+      if (Date.now() >= deadlineAtMs) {
+        break;
+      }
+
+      if (options.skipProviderIds?.has(adapter.config.id)) {
+        continue;
+      }
+
+      if (!adapter.config.configured) {
+        continue;
+      }
+      sawConfigured = true;
+
+      const capCheck = this.capabilityManager.supportsAll(
+        adapter.config,
+        options.payload.requiredCapabilities,
+      );
+      if (!capCheck.ok) {
+        continue;
+      }
+      sawCompatible = true;
+
+      const cbDecision = this.circuitBreaker.canAttempt(adapter.config.id);
+      if (!cbDecision.allowed) {
+        if (this.circuitBreaker.getStatus(adapter.config.id).authHealthy) {
+          cooldownBypassPool.push(adapter);
+        }
+        continue;
+      }
+
+      const hasAlternativeCandidate = candidates.slice(idx + 1).some((nextAdapter) => {
+        if (options.skipProviderIds?.has(nextAdapter.config.id)) return false;
+        if (!nextAdapter.config.configured) return false;
+        if (
+          !this.capabilityManager.supportsAll(
+            nextAdapter.config,
+            options.payload.requiredCapabilities,
+          ).ok
+        ) {
+          return false;
+        }
+        return this.circuitBreaker.getStatus(nextAdapter.config.id).state !== 'OPEN';
+      });
+
+      const outcome = await attemptCandidate(
+        adapter,
+        cbDecision.isHalfOpenProbe,
+        hasAlternativeCandidate,
+      );
+      if (outcome.ok) {
+        return outcome.res;
+      }
+      lastError = outcome.error;
+    }
+
+    // If every compatible provider was in cooldown and none were tried yet, probe them cleanly before failing
+    if (attemptedProviders.length === 0 && cooldownBypassPool.length > 0 && Date.now() < deadlineAtMs) {
+      for (let i = 0; i < cooldownBypassPool.length; i += 1) {
+        const adapter = cooldownBypassPool[i];
+        if (Date.now() >= deadlineAtMs) break;
+        const outcome = await attemptCandidate(adapter, true, i < cooldownBypassPool.length - 1);
+        if (outcome.ok) {
+          return outcome.res;
+        }
+        lastError = outcome.error;
       }
     }
 
