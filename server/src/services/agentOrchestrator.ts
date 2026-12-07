@@ -10,6 +10,7 @@ import type {
   SupportedLanguage,
   TransitStation,
 } from '../../../shared/types.js';
+import type { IndoorRouteResult } from '../../../shared/indoorTypes.js';
 import type { TransitRepository } from './transitRepository.js';
 import {
   EMERGENCY_GUIDANCE_LIBRARY,
@@ -317,10 +318,27 @@ function localizedFallbackText(
   return dict[lang][key];
 }
 
+export interface DeterministicStationFallbackInfo {
+  stationName: string;
+  sourceRef: string;
+  operationalStatus: string;
+  lines?: string[];
+  documentedAccessibility?: {
+    liftsDocumented: boolean | null;
+    rampsDocumented: boolean | null;
+    tactilePathwaysDocumented: boolean | null;
+    accessibleRestroomsDocumented: boolean | null;
+    audioAnnouncementsDocumented: boolean | null;
+    note?: string;
+  };
+}
+
 export function buildDeterministicAssistantFallback(params: {
   intentAnalysis: AgentIntentAnalysis;
   context: PassengerMobilityContext;
   routeResult?: DeterministicRouteResult | null;
+  indoorRoute?: IndoorRouteResult | null;
+  stationInfo?: DeterministicStationFallbackInfo | null;
   toolsExecuted: AiToolExecutionEvent[];
   verifiedRefs: string[];
   latencyMs: number;
@@ -401,98 +419,270 @@ export function buildDeterministicAssistantFallback(params: {
   }
 
   const route = params.routeResult;
-  if (!route) {
-    return null;
+  if (route) {
+    const isRecovery =
+      params.intentAnalysis.intent === 'missed_stop_recovery' ||
+      params.intentAnalysis.intent === 'wrong_route_recovery' ||
+      params.intentAnalysis.intent === 'journey_disruption';
+
+    const summary = route.reachable
+      ? `${localizedFallbackText(lang, isRecovery ? 'recoveryPrefix' : 'routePrefix')} ${route.origin.name} → ${route.destination.name} (${route.totalStops} ${localizedFallbackText(lang, 'stopsWord')}, ${route.interchangeCount === 0 ? localizedFallbackText(lang, 'noInterchangeWord') : `${route.interchangeCount} ${localizedFallbackText(lang, 'interchangeWord')}`}).`
+      : route.reasonIfUnreachable ?? localizedFallbackText(lang, 'staffConfirm');
+
+    const nextActions = route.reachable
+      ? route.segments.map(
+          (seg) =>
+            `${seg.lineName}: ${seg.fromStationName} → ${seg.toStationName} (${seg.stopCount} ${localizedFallbackText(lang, 'stopsWord')})`,
+        )
+      : [localizedFallbackText(lang, 'staffConfirm')];
+
+    const accessibilityNotes = [
+      ...route.accessibilityAssessment.notes,
+      localizedFallbackText(lang, 'staffConfirm'),
+    ];
+    const evidence: EvidenceItem[] = [
+      {
+        category: 'VERIFIED',
+        detail: `${route.origin.name} → ${route.destination.name} (${route.totalStops} stops)`,
+        sourceRef: route.sourceRef,
+      },
+      {
+        category: 'UNCONFIRMED',
+        detail: localizedFallbackText(lang, 'staffConfirm'),
+      },
+    ];
+    const unknownInformation = [
+      localizedFallbackText(lang, 'geminiFallbackNote'),
+      localizedFallbackText(lang, 'staffConfirm'),
+    ];
+
+    const activeFlags = getAccessibilityRequirementList(params.context);
+    const trace: AiDecisionTrace = {
+      understoodRequest: params.intentAnalysis.understoodRequest,
+      intentAnalysis: params.intentAnalysis,
+      preferencesApplied: {
+        profile: params.context.profile,
+        language: lang,
+        activeAccessibilityFlags: activeFlags,
+      },
+      toolsExecuted: params.toolsExecuted,
+      verifiedInformation: [`${route.origin.name} → ${route.destination.name} (${route.sourceRef})`],
+      unknownsIdentified: unknownInformation,
+      recommendedNextAction: nextActions[0] ?? localizedFallbackText(lang, 'staffConfirm'),
+      stagesCompleted: ['understand_request', 'execute_tools', 'deterministic_fallback'],
+    };
+
+    return {
+      guidance: {
+        intent: params.intentAnalysis.intent,
+        language: lang,
+        observations: route.reachable
+          ? [`${route.origin.name} → ${route.destination.name} (${route.totalStops} stops)`]
+          : [],
+        summary,
+        nextActions,
+        accessibilityNotes,
+        evidence,
+        unknownInformation,
+        clarificationQuestion: route.reachable ? null : localizedFallbackText(lang, 'staffConfirm'),
+        requiresStaffConfirmation: true,
+      },
+      agentResponse: {
+        intent: params.intentAnalysis.intent,
+        understoodRequest: params.intentAnalysis.understoodRequest,
+        summary,
+        recommendedActions: nextActions,
+        routeInformation: route,
+        indoorRouteInformation: params.indoorRoute ?? null,
+        accessibilityInformation: accessibilityNotes,
+        toolsExecuted: params.toolsExecuted,
+        preferencesApplied: [
+          params.context.profile,
+          `language:${lang}`,
+          ...activeFlags,
+        ],
+        verifiedInformation: trace.verifiedInformation ?? [],
+        unknownInformation,
+        requiresStaffConfirmation: true,
+        clarificationQuestion: route.reachable ? null : localizedFallbackText(lang, 'staffConfirm'),
+        language: lang,
+        fallbackUsed: true,
+      },
+      trace,
+      meta: {
+        requestId: params.requestId,
+        model: params.model,
+        provider: params.provider,
+        latencyMs: params.latencyMs,
+        downgradedVerifiedClaims: 0,
+      },
+    };
   }
 
-  const isRecovery =
-    params.intentAnalysis.intent === 'missed_stop_recovery' ||
-    params.intentAnalysis.intent === 'wrong_route_recovery' ||
-    params.intentAnalysis.intent === 'journey_disruption';
-
-  const summary = route.reachable
-    ? `${localizedFallbackText(lang, isRecovery ? 'recoveryPrefix' : 'routePrefix')} ${route.origin.name} → ${route.destination.name} (${route.totalStops} ${localizedFallbackText(lang, 'stopsWord')}, ${route.interchangeCount === 0 ? localizedFallbackText(lang, 'noInterchangeWord') : `${route.interchangeCount} ${localizedFallbackText(lang, 'interchangeWord')}`}).`
-    : route.reasonIfUnreachable ?? localizedFallbackText(lang, 'staffConfirm');
-
-  const nextActions = route.reachable
-    ? route.segments.map(
-        (seg) =>
-          `${seg.lineName}: ${seg.fromStationName} → ${seg.toStationName} (${seg.stopCount} ${localizedFallbackText(lang, 'stopsWord')})`,
-      )
-    : [localizedFallbackText(lang, 'staffConfirm')];
-
-  const accessibilityNotes = [
-    ...route.accessibilityAssessment.notes,
-    localizedFallbackText(lang, 'staffConfirm'),
-  ];
-  const evidence: EvidenceItem[] = [
-    {
-      category: 'VERIFIED',
-      detail: `${route.origin.name} → ${route.destination.name} (${route.totalStops} stops)`,
-      sourceRef: route.sourceRef,
-    },
-    {
-      category: 'UNCONFIRMED',
-      detail: localizedFallbackText(lang, 'staffConfirm'),
-    },
-  ];
-  const unknownInformation = [
-    localizedFallbackText(lang, 'geminiFallbackNote'),
-    localizedFallbackText(lang, 'staffConfirm'),
-  ];
-
+  // Deterministic station / accessibility / general metro fallback when AI providers are unavailable
+  const station = params.stationInfo;
   const activeFlags = getAccessibilityRequirementList(params.context);
-  const trace: AiDecisionTrace = {
+  if (station) {
+    const doc = station.documentedAccessibility;
+    const liftKnown = doc?.liftsDocumented === true;
+    const rampKnown = doc?.rampsDocumented === true;
+    const tactileKnown = doc?.tactilePathwaysDocumented === true;
+    const restroomKnown = doc?.accessibleRestroomsDocumented === true;
+
+    const featureParts = [
+      liftKnown ? (lang === 'mr' ? 'लिफ्ट नोंदवलेली आहे' : lang === 'hi' ? 'लिफ्ट उपलब्ध दर्ज है' : 'Lifts documented') : null,
+      rampKnown ? (lang === 'mr' ? 'रॅम्प नोंदवलेला आहे' : lang === 'hi' ? 'रैंप दर्ज है' : 'Ramps documented') : null,
+      tactileKnown ? (lang === 'mr' ? 'स्पर्श-पथ नोंदवला आहे' : lang === 'hi' ? 'टैक्टाइल पथ दर्ज है' : 'Tactile pathways documented') : null,
+      restroomKnown ? (lang === 'mr' ? 'सुलभ प्रसाधनगृह नोंदवलेले आहे' : lang === 'hi' ? 'सुलभ शौचालय दर्ज है' : 'Accessible restrooms documented') : null,
+    ].filter((item): item is string => Boolean(item));
+
+    const indoorNote =
+      lang === 'mr'
+        ? 'नेमक्या गेट किंवा लिफ्टच्या थेट स्थितीसाठी स्थानकावरील मेट्रो कर्मचाऱ्यांची मदत घ्या.'
+        : lang === 'hi'
+          ? 'सटीक गेट या लिफ्ट की लाइव स्थिति के लिए स्टेशन पर मेट्रो कर्मचारी से पुष्टि करें।'
+          : 'Live lift operating status and exact concourse gate directions must be confirmed with station staff on site.';
+
+    const summary =
+      lang === 'mr'
+        ? `${station.stationName} स्थानक (${station.operationalStatus}): ${featureParts.length > 0 ? featureParts.join(', ') : 'सत्यापित प्रवेश माहिती मर्यादित आहे'}. ${indoorNote}`
+        : lang === 'hi'
+          ? `${station.stationName} स्टेशन (${station.operationalStatus}): ${featureParts.length > 0 ? featureParts.join(', ') : 'दस्तावेज़ीकृत सुविधा जानकारी सीमित है'}। ${indoorNote}`
+          : `${station.stationName} (${station.operationalStatus}): ${featureParts.length > 0 ? featureParts.join(', ') : 'Limited documented accessibility metadata'}. ${indoorNote}`;
+
+    const nextActions = [
+      ...(params.indoorRoute?.steps?.map((s) => s.instruction[lang]) ?? []),
+      localizedFallbackText(lang, 'staffConfirm'),
+    ];
+    const verifiedLine = `${station.stationName}: ${featureParts.join(', ') || station.operationalStatus} (${station.sourceRef})`;
+    const evidence: EvidenceItem[] = [
+      { category: 'VERIFIED', detail: `${station.stationName} (${station.operationalStatus})`, sourceRef: station.sourceRef },
+      { category: 'UNCONFIRMED', detail: indoorNote },
+    ];
+    const trace: AiDecisionTrace = {
+      understoodRequest: params.intentAnalysis.understoodRequest,
+      intentAnalysis: params.intentAnalysis,
+      preferencesApplied: { profile: params.context.profile, language: lang, activeAccessibilityFlags: activeFlags },
+      toolsExecuted: params.toolsExecuted,
+      verifiedInformation: [verifiedLine],
+      unknownsIdentified: [indoorNote],
+      recommendedNextAction: nextActions[0] ?? localizedFallbackText(lang, 'staffConfirm'),
+      stagesCompleted: ['understand_request', 'execute_tools', 'deterministic_station_fallback'],
+    };
+
+    return {
+      guidance: {
+        intent: params.intentAnalysis.intent,
+        language: lang,
+        observations: featureParts,
+        summary,
+        nextActions,
+        accessibilityNotes: [doc?.note || indoorNote, localizedFallbackText(lang, 'staffConfirm')],
+        evidence,
+        unknownInformation: [indoorNote],
+        clarificationQuestion: null,
+        requiresStaffConfirmation: true,
+      },
+      agentResponse: {
+        intent: params.intentAnalysis.intent,
+        understoodRequest: params.intentAnalysis.understoodRequest,
+        summary,
+        recommendedActions: nextActions,
+        routeInformation: null,
+        indoorRouteInformation: params.indoorRoute ?? null,
+        accessibilityInformation: [doc?.note || indoorNote, localizedFallbackText(lang, 'staffConfirm')],
+        toolsExecuted: params.toolsExecuted,
+        preferencesApplied: [params.context.profile, `language:${lang}`, ...activeFlags],
+        verifiedInformation: [verifiedLine],
+        unknownInformation: [indoorNote],
+        requiresStaffConfirmation: true,
+        clarificationQuestion: null,
+        language: lang,
+        fallbackUsed: true,
+      },
+      trace,
+      meta: {
+        requestId: params.requestId,
+        model: params.model,
+        provider: params.provider,
+        latencyMs: params.latencyMs,
+        downgradedVerifiedClaims: 0,
+      },
+    };
+  }
+
+  // General deterministic Pune Metro fallback for non-route / general queries when upstream AI is unavailable
+  const generalSummary =
+    lang === 'mr'
+      ? 'AI सेवा तात्पुरती उपलब्ध नाही. पुणे मेट्रोच्या दोन मार्गिका कार्यरत आहेत: पर्पल लाईन (PCMC ते स्वारगेट) आणि अ‍ॅक्वा लाईन (वनाज ते रामवाडी). जिल्हा न्यायालय (District Court) हे इंटरचेंज स्थानक आहे.'
+      : lang === 'hi'
+        ? 'AI सेवा अस्थायी रूप से व्यस्त है। पुणे मेट्रो की दो लाइनें उपलब्ध हैं: पर्पल लाइन (PCMC से स्वारगेट) और एक्वा लाइन (वनाज़ से रामवाड़ी)। डिस्ट्रिक्ट कोर्ट इंटरचेंज स्टेशन है।'
+        : 'AI assistant providers are temporarily busy. Verified Pune Metro network: Purple Line (PCMC Bhavan ↔ Swargate) and Aqua Line (Vanaz ↔ Ramwadi), interchanging at District Court. Use the Route Planner or specify your start and destination stations.';
+
+  const generalActions =
+    lang === 'mr'
+      ? ['प्रारंभ आणि गंतव्य स्थानक निवडा (उदा. वनाज ते स्वारगेट).', 'थेट मदतीसाठी स्थानकावरील कर्मचाऱ्यांशी संपर्क साधा.']
+      : lang === 'hi'
+        ? ['अपना शुरुआती और गंतव्य स्टेशन लिखें (जैसे वनाज़ से स्वारगेट)।', 'लाइव सहायता के लिए स्टेशन कर्मचारी से संपर्क करें।']
+        : ['Mention your start and destination stations (e.g., Vanaz to Swargate).', localizedFallbackText(lang, 'staffConfirm')];
+
+  const generalClarification =
+    lang === 'mr'
+      ? 'तुम्ही कोणत्या स्थानकावर आहात आणि तुम्हाला कोठे जायचे आहे?'
+      : lang === 'hi'
+        ? 'आप किस स्टेशन पर हैं और कहाँ जाना चाहते हैं?'
+        : 'Which station are you at and where would you like to go?';
+
+  const generalTrace: AiDecisionTrace = {
     understoodRequest: params.intentAnalysis.understoodRequest,
     intentAnalysis: params.intentAnalysis,
-    preferencesApplied: {
-      profile: params.context.profile,
-      language: lang,
-      activeAccessibilityFlags: activeFlags,
-    },
+    preferencesApplied: { profile: params.context.profile, language: lang, activeAccessibilityFlags: activeFlags },
     toolsExecuted: params.toolsExecuted,
-    verifiedInformation: [`${route.origin.name} → ${route.destination.name} (${route.sourceRef})`],
-    unknownsIdentified: unknownInformation,
-    recommendedNextAction: nextActions[0] ?? localizedFallbackText(lang, 'staffConfirm'),
-    stagesCompleted: ['understand_request', 'execute_tools', 'deterministic_fallback'],
+    verifiedInformation: [
+      'Purple Line (PCMC Bhavan - Swargate), Aqua Line (Vanaz - Ramwadi), District Court interchange (pune-metro:official:network)',
+    ],
+    unknownsIdentified: [localizedFallbackText(lang, 'geminiFallbackNote')],
+    recommendedNextAction: generalActions[0],
+    stagesCompleted: ['understand_request', 'deterministic_general_fallback'],
   };
 
   return {
     guidance: {
       intent: params.intentAnalysis.intent,
       language: lang,
-      observations: route.reachable
-        ? [`${route.origin.name} → ${route.destination.name} (${route.totalStops} stops)`]
-        : [],
-      summary,
-      nextActions,
-      accessibilityNotes,
-      evidence,
-      unknownInformation,
-      clarificationQuestion: route.reachable ? null : localizedFallbackText(lang, 'staffConfirm'),
+      observations: ['Pune Metro Purple Line & Aqua Line verified network summary'],
+      summary: generalSummary,
+      nextActions: generalActions,
+      accessibilityNotes: [localizedFallbackText(lang, 'staffConfirm')],
+      evidence: [
+        {
+          category: 'VERIFIED',
+          detail: 'Pune Metro operates Purple Line (PCMC–Swargate) and Aqua Line (Vanaz–Ramwadi) connecting at District Court.',
+          sourceRef: 'pune-metro:network',
+        },
+        { category: 'UNCONFIRMED', detail: localizedFallbackText(lang, 'geminiFallbackNote') },
+      ],
+      unknownInformation: [localizedFallbackText(lang, 'geminiFallbackNote')],
+      clarificationQuestion: generalClarification,
       requiresStaffConfirmation: true,
     },
     agentResponse: {
       intent: params.intentAnalysis.intent,
       understoodRequest: params.intentAnalysis.understoodRequest,
-      summary,
-      recommendedActions: nextActions,
-      routeInformation: route,
-      accessibilityInformation: accessibilityNotes,
+      summary: generalSummary,
+      recommendedActions: generalActions,
+      routeInformation: null,
+      accessibilityInformation: [localizedFallbackText(lang, 'staffConfirm')],
       toolsExecuted: params.toolsExecuted,
-      preferencesApplied: [
-        params.context.profile,
-        `language:${lang}`,
-        ...activeFlags,
-      ],
-      verifiedInformation: trace.verifiedInformation ?? [],
-      unknownInformation,
+      preferencesApplied: [params.context.profile, `language:${lang}`, ...activeFlags],
+      verifiedInformation: generalTrace.verifiedInformation ?? [],
+      unknownInformation: [localizedFallbackText(lang, 'geminiFallbackNote')],
       requiresStaffConfirmation: true,
-      clarificationQuestion: route.reachable ? null : localizedFallbackText(lang, 'staffConfirm'),
+      clarificationQuestion: generalClarification,
       language: lang,
       fallbackUsed: true,
     },
-    trace,
+    trace: generalTrace,
     meta: {
       requestId: params.requestId,
       model: params.model,

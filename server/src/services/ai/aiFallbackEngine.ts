@@ -20,6 +20,8 @@ export interface FailoverExecuteOptions<T> {
   timeoutMs: number;
   totalDeadlineMs: number;
   fallbackEnabled: boolean;
+  skipProviderIds?: Set<AiProviderSlotId>;
+  onAttemptFailed?: (providerId: AiProviderSlotId) => void;
 }
 
 export class AiFallbackEngine {
@@ -62,12 +64,17 @@ export class AiFallbackEngine {
 
     const primaryConfiguredId = this.adapters.find((a) => a.config.configured)?.config.id;
 
-    for (const adapter of candidates) {
+    for (let idx = 0; idx < candidates.length; idx += 1) {
+      const adapter = candidates[idx];
       if (options.callerSignal?.aborted) {
         throw new AppError('AI request was cancelled.', 499, 'REQUEST_CANCELLED');
       }
       if (Date.now() >= deadlineAtMs) {
         break;
+      }
+
+      if (options.skipProviderIds?.has(adapter.config.id)) {
+        continue;
       }
 
       if (!adapter.config.configured) {
@@ -89,6 +96,22 @@ export class AiFallbackEngine {
         continue;
       }
 
+      // If another healthy compatible candidate waits right behind this slot,
+      // fail over on the first error instead of burning latency retrying a flaky slot.
+      const hasAlternativeCandidate = candidates.slice(idx + 1).some((nextAdapter) => {
+        if (options.skipProviderIds?.has(nextAdapter.config.id)) return false;
+        if (!nextAdapter.config.configured) return false;
+        if (
+          !this.capabilityManager.supportsAll(
+            nextAdapter.config,
+            options.payload.requiredCapabilities,
+          ).ok
+        ) {
+          return false;
+        }
+        return this.circuitBreaker.getStatus(nextAdapter.config.id).state !== 'OPEN';
+      });
+
       attemptedProviders.push(adapter.config.id);
       const attemptStartMs = Date.now();
 
@@ -96,7 +119,7 @@ export class AiFallbackEngine {
         const result = await this.retryManager.executeWithRetry<T>({
           deadlineAtMs,
           signal: options.callerSignal,
-          maxRetriesOverride: cbDecision.isHalfOpenProbe ? 0 : undefined,
+          maxRetriesOverride: cbDecision.isHalfOpenProbe || hasAlternativeCandidate ? 0 : undefined,
           work: async () => {
             const perCallController = new AbortController();
             const remainingBudget = Math.max(100, deadlineAtMs - Date.now());
@@ -191,12 +214,9 @@ export class AiFallbackEngine {
         );
         this.healthMonitor.recordFailure(adapter.config.id, classified.category, callLatency);
         this.usageTracker.recordFailure(adapter.config.id);
+        options.onAttemptFailed?.(adapter.config.id);
         lastError = classified;
-
-        // Non-retryable bad client input should not spam every fallback provider
-        if (classified.category === 'bad_request') {
-          break;
-        }
+        // Continue through remaining fallback providers even if one provider rejected schema/model (400/404)
       }
     }
 

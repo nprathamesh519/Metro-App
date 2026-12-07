@@ -7,8 +7,8 @@ export const SUPPORTED_IMAGE_MIME_TYPES: SupportedImageMimeType[] = [
 ];
 
 export const MAX_ORIGINAL_FILE_BYTES = 15 * 1024 * 1024; // 15 MB pre-compression cap
-export const MAX_COMPRESSED_BYTES = 3.5 * 1024 * 1024; // Keep well below 4 MB server limit
-const MAX_DIMENSION_PX = 1600;
+export const MAX_COMPRESSED_BYTES = 1.2 * 1024 * 1024; // Fast upload & well below Vercel 4.5 MB JSON cap
+const MAX_DIMENSION_PX = 1280;
 
 export type ClientImageQualityIssue =
   | 'very_dark'
@@ -175,8 +175,24 @@ function blobToBase64(blob: Blob): Promise<string> {
   });
 }
 
+function inferImageMimeType(file: File): SupportedImageMimeType | null {
+  const normalized = file.type.trim().toLowerCase();
+  if (normalized === 'image/jpg') {
+    return 'image/jpeg';
+  }
+  if (SUPPORTED_IMAGE_MIME_TYPES.includes(normalized as SupportedImageMimeType)) {
+    return normalized as SupportedImageMimeType;
+  }
+  const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
+  if (ext === 'jpg' || ext === 'jpeg') return 'image/jpeg';
+  if (ext === 'png') return 'image/png';
+  if (ext === 'webp') return 'image/webp';
+  return null;
+}
+
 export async function prepareImageForUpload(file: File): Promise<PreparedImagePayload> {
-  if (!SUPPORTED_IMAGE_MIME_TYPES.includes(file.type as SupportedImageMimeType)) {
+  const sourceMime = inferImageMimeType(file);
+  if (!sourceMime) {
     throw new Error('Unsupported image format. Please select a JPEG, PNG, or WebP image.');
   }
   if (file.size === 0) {
@@ -203,14 +219,14 @@ export async function prepareImageForUpload(file: File): Promise<PreparedImagePa
   ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
   const qualityAssessment = analyzeCanvasImageQuality(canvas);
 
-  // Convert PNG/large images to JPEG when compressing for efficient mobile transfer unless small PNG
+  // Convert PNG/large images to JPEG when compressing for efficient mobile transfer unless tiny PNG
   let targetMime: SupportedImageMimeType =
-    file.type === 'image/png' && file.size <= 750 * 1024 ? 'image/png' : 'image/jpeg';
-  if (file.type === 'image/webp') {
+    sourceMime === 'image/png' && file.size <= 350 * 1024 ? 'image/png' : 'image/jpeg';
+  if (sourceMime === 'image/webp') {
     targetMime = 'image/webp';
   }
 
-  let quality = 0.82;
+  let quality = 0.78;
   let blob = await canvasToBlob(canvas, targetMime, quality);
 
   if (blob.size > MAX_COMPRESSED_BYTES && targetMime === 'image/png') {

@@ -99,9 +99,21 @@ export function classifyProviderError(err: unknown): ProviderExecutionError {
     });
   }
 
-  if (status === 400 || status === 404 || status === 422) {
+  if (
+    status === 404 ||
+    /\b(?:model.*not.*found|does not exist|unavailable for free|not_found)\b/i.test(lower)
+  ) {
     return new ProviderExecutionError({
-      message: 'Provider rejected request parameters or model.',
+      message: 'Configured model or endpoint is unavailable on this provider.',
+      category: 'temporary_upstream',
+      statusCode: status ?? 404,
+      retryableWithinProvider: false,
+    });
+  }
+
+  if (status === 400 || status === 422) {
+    return new ProviderExecutionError({
+      message: 'Provider rejected request parameters or schema.',
       category: 'bad_request',
       statusCode: status,
       retryableWithinProvider: false,

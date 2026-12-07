@@ -88,6 +88,10 @@ export class AiProviderManager {
     return this.requestRouter.resolveRequiredCapabilities(task);
   }
 
+  public getDefaultTimeoutMs(): number {
+    return this.defaultTimeoutMs;
+  }
+
   public async execute<T = ProviderRawResult>(
     params: Omit<FailoverExecuteOptions<T>, 'fallbackEnabled' | 'timeoutMs' | 'totalDeadlineMs'> & {
       payload: ProviderInvokePayload;
@@ -104,6 +108,8 @@ export class AiProviderManager {
       timeoutMs,
       totalDeadlineMs,
       fallbackEnabled: this.fallbackEnabled,
+      skipProviderIds: params.skipProviderIds,
+      onAttemptFailed: params.onAttemptFailed,
     });
   }
 

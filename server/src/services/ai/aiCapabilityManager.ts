@@ -41,6 +41,10 @@ export function resolveModelCapabilities(
       caps.add('image_understanding');
       caps.add('ocr_visual');
     }
+    // Groq API also hosts whisper-large-v3-turbo for audio transcription alongside modern chat models
+    if (/gpt-oss|qwen|whisper|llama-4/i.test(normalized)) {
+      caps.add('audio_understanding');
+    }
     return caps;
   }
 
@@ -70,12 +74,14 @@ export function resolveModelCapabilities(
   const isGeminiOnOr = normalized.includes('google/gemini');
   const isVisionOnOr =
     isGeminiOnOr ||
-    /vision|vl\b|gpt-4o|claude-3|pixtral|llama-3\.2-11b-vision|llama-3\.2-90b-vision|llama-4/i.test(
+    /vision|vl\b|gpt-4o|claude-3|pixtral|llama-3\.2-11b-vision|llama-3\.2-90b-vision|llama-4|gemma-4|nemotron.*omni|openrouter\/free/i.test(
       normalized,
     );
   const supportsToolCallsOnOr =
     !/\:free$/i.test(normalized) ||
-    /llama-3\.3|llama-3\.1|qwen|mistral|gemini|deepseek/i.test(normalized);
+    /llama-3\.3|llama-3\.1|qwen|mistral|gemini|gemma-4|deepseek|nemotron|openrouter\/free/i.test(
+      normalized,
+    );
 
   if (supportsToolCallsOnOr) {
     openRouterCaps.add('function_calling');
@@ -84,7 +90,7 @@ export function resolveModelCapabilities(
     openRouterCaps.add('image_understanding');
     openRouterCaps.add('ocr_visual');
   }
-  if (isGeminiOnOr) {
+  if (isGeminiOnOr || /nemotron.*omni/i.test(normalized)) {
     openRouterCaps.add('audio_understanding');
   }
 

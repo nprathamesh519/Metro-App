@@ -28,6 +28,7 @@ import {
   type PreparedAudioPayload,
 } from '@/utils/audioRecording';
 import { formatBytes } from '@/utils/imageCompression';
+import { parseApiJsonSafely } from '@/utils/safeApiResponse';
 import {
   readLastAudioSummary,
   saveLastAudioSummary,
@@ -88,11 +89,16 @@ export function AnnouncementInterpreterPage() {
     return () => {
       stopActiveRecorder();
       abortRef.current?.abort();
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
       if (preparedAudio?.previewUrl) {
         URL.revokeObjectURL(preparedAudio.previewUrl);
       }
     };
-  }, [preparedAudio]);
+  }, [preparedAudio?.previewUrl]);
 
   const handleStartRecording = async () => {
     if (!mediaRecorderSupported) {
@@ -218,12 +224,10 @@ export function AnnouncementInterpreterPage() {
           context: buildMobilityContext({ journeyStage: 'platform' }),
         }),
       });
-      const body = (await res.json()) as AnnouncementAiResponse & {
-        error?: { message?: string };
-      };
-      if (!res.ok) {
-        throw new Error(body.error?.message || `Audio analysis failed (${res.status}).`);
-      }
+      const body = await parseApiJsonSafely<AnnouncementAiResponse>(
+        res,
+        `Audio analysis failed (${res.status}).`,
+      );
       setResult(body);
       saveLastAudioSummary(body.announcement);
       setLastSavedSummary(readLastAudioSummary());

@@ -76,11 +76,13 @@ import { verifyVisionAnalysisWithTransitData } from './visionCrossChecker.js';
 import {
   buildDeterministicAssistantFallback,
   classifyPassengerRequest,
+  type DeterministicStationFallbackInfo,
 } from './agentOrchestrator.js';
 import { AiProviderManager } from './ai/aiProviderManager.js';
 import { extractJsonTextFromModelOutput } from './ai/aiProviderRegistry.js';
 import type {
   AiCapability,
+  AiProviderSlotId,
   NormalizedToolCall,
   ProviderInvokePayload,
 } from './ai/aiProviderTypes.js';
@@ -1037,6 +1039,8 @@ export class GoogleGeminiService implements GeminiService {
     existingRequestId?: string;
     existingStartMs?: number;
     existingUsage?: { promptTokens: number; candidateTokens: number; totalTokens: number; seen: boolean };
+    skipProviderIds?: Set<AiProviderSlotId>;
+    onAttemptFailed?: (providerId: AiProviderSlotId) => void;
   }): Promise<{
     parsed: T;
     meta: {
@@ -1094,10 +1098,21 @@ export class GoogleGeminiService implements GeminiService {
         ? ['image_understanding', 'ocr_visual', 'structured_json', 'multilingual_text']
         : ['text_generation', 'structured_json', 'multilingual_text'];
 
+    const effectiveTimeoutMs = Math.min(
+      this.timeoutMs,
+      this.providerManager.getDefaultTimeoutMs(),
+    );
+    const effectiveDeadlineMs = Math.min(
+      Math.max(effectiveTimeoutMs * 2, this.assistantBudgetMs),
+      32_000,
+    );
+
     const failoverRes = await this.providerManager.execute<{ parsed: T; usage?: AiUsageMetadata }>({
       callerSignal: options.callerSignal,
-      timeoutMs: this.timeoutMs,
-      totalDeadlineMs: Math.max(this.timeoutMs * 2, this.assistantBudgetMs),
+      timeoutMs: effectiveTimeoutMs,
+      totalDeadlineMs: effectiveDeadlineMs,
+      skipProviderIds: options.skipProviderIds,
+      onAttemptFailed: options.onAttemptFailed,
       payload: {
         requestId,
         requiredCapabilities,
@@ -1222,6 +1237,11 @@ export class GoogleGeminiService implements GeminiService {
 
     let totalToolCalls = 0;
     let draftAnswerText = '';
+    const failedSlotsInRequest = new Set<AiProviderSlotId>();
+    const roundTimeoutMs = Math.min(
+      this.timeoutMs,
+      this.providerManager.getDefaultTimeoutMs(),
+    );
 
     const toolRuntime: AsyncToolRuntime = {
       timeoutMs: this.toolTimeoutMs,
@@ -1327,8 +1347,10 @@ export class GoogleGeminiService implements GeminiService {
 
         const failoverRound = await this.providerManager.execute({
           callerSignal,
-          timeoutMs: this.timeoutMs,
-          totalDeadlineMs: remainingBudgetMs,
+          timeoutMs: roundTimeoutMs,
+          totalDeadlineMs: Math.min(remainingBudgetMs, 32_000),
+          skipProviderIds: failedSlotsInRequest,
+          onAttemptFailed: (id) => failedSlotsInRequest.add(id),
           payload: {
             requestId: `${requestId}:r${round}`,
             requiredCapabilities: roundCapabilities,
@@ -1547,6 +1569,8 @@ export class GoogleGeminiService implements GeminiService {
         existingRequestId: requestId,
         existingStartMs: startMs,
         existingUsage: usageAcc,
+        skipProviderIds: failedSlotsInRequest,
+        onAttemptFailed: (id) => failedSlotsInRequest.add(id),
       });
 
       const combinedRefs = new Set<string>([...this.verifiedSourceRefs, ...runtimeVerifiedRefs]);
@@ -1676,21 +1700,51 @@ export class GoogleGeminiService implements GeminiService {
         }
       }
 
-      if (fallbackRoute) {
-        const fallbackResp = buildDeterministicAssistantFallback({
-          intentAnalysis,
+      const fallbackStationRef =
+        intentAnalysis.currentStation ||
+        context.journey.currentStationId ||
+        context.journey.currentStation ||
+        intentAnalysis.destination;
+      let stationFallbackInfo: DeterministicStationFallbackInfo | null = null;
+      if (!fallbackRoute && fallbackStationRef) {
+        const executedStationAcc = this.toolExecutor.execute(
+          'getAccessibilityInfo',
+          { stationId: fallbackStationRef },
           context,
-          routeResult: fallbackRoute,
-          toolsExecuted,
-          verifiedRefs: [...runtimeVerifiedRefs],
-          latencyMs: Date.now() - startMs,
-          model: this.model,
-          provider: this.authMode === 'vertex-ai' ? 'vertex-ai' : 'gemini-api',
-          requestId,
-        });
-        if (fallbackResp) {
-          return fallbackResp;
+        );
+        recordToolExecution(executedStationAcc);
+        const r = executedStationAcc.response as {
+          ok?: boolean;
+          name?: string;
+          sourceRef?: string;
+          operationalStatus?: string;
+          documentedAccessibility?: DeterministicStationFallbackInfo['documentedAccessibility'];
+        };
+        if (r.ok && r.name && r.sourceRef) {
+          stationFallbackInfo = {
+            stationName: r.name,
+            sourceRef: r.sourceRef,
+            operationalStatus: r.operationalStatus ?? 'operational',
+            documentedAccessibility: r.documentedAccessibility,
+          };
         }
+      }
+
+      const fallbackResp = buildDeterministicAssistantFallback({
+        intentAnalysis,
+        context,
+        routeResult: fallbackRoute,
+        indoorRoute: latestIndoorRouteResult,
+        stationInfo: stationFallbackInfo,
+        toolsExecuted,
+        verifiedRefs: [...runtimeVerifiedRefs],
+        latencyMs: Date.now() - startMs,
+        model: this.model,
+        provider: this.authMode === 'vertex-ai' ? 'vertex-ai' : 'gemini-api',
+        requestId,
+      });
+      if (fallbackResp) {
+        return fallbackResp;
       }
 
       throw err;

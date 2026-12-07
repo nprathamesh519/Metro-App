@@ -86,6 +86,27 @@ function buildOpenAiMessages(payload: ProviderInvokePayload): Array<Record<strin
         },
       ],
     });
+  } else if (payload.audio && payload.promptText) {
+    const cleanAudioMime = payload.audio.mimeType.split(';')[0]?.trim().toLowerCase() || 'audio/wav';
+    const rawExt = cleanAudioMime.split('/')[1] ?? 'wav';
+    const audioFormat = rawExt === 'mpeg' ? 'mp3' : rawExt === 'x-m4a' ? 'm4a' : rawExt;
+    const cleanBase64 = payload.audio.dataBase64.replace(
+      /^data:audio\/[a-zA-Z0-9.+-]+(?:;[^;,]+)*;base64,/,
+      '',
+    );
+    messages.push({
+      role: 'user',
+      content: [
+        { type: 'text', text: payload.promptText },
+        {
+          type: 'input_audio',
+          input_audio: {
+            data: cleanBase64,
+            format: audioFormat,
+          },
+        },
+      ],
+    });
   } else {
     messages.push({ role: 'user', content: payload.promptText });
   }
@@ -257,40 +278,101 @@ class GroqAdapter implements AiProviderAdapter {
       });
     }
 
-    const body: Record<string, unknown> = {
-      model: this.config.model,
-      messages: buildOpenAiMessages(payload),
-      temperature: payload.temperature ?? 0.2,
-      max_tokens: payload.maxOutputTokens ?? 2048,
+    let effectivePayload = payload;
+    if (payload.audio) {
+      const fetchFn = this.fetchImpl ?? fetch;
+      const cleanMime = payload.audio.mimeType.split(';')[0]?.trim().toLowerCase() || 'audio/webm';
+      const rawExt = cleanMime.split('/')[1] ?? 'webm';
+      const ext = rawExt === 'mpeg' ? 'mp3' : rawExt === 'x-m4a' ? 'm4a' : rawExt;
+      const cleanB64 = payload.audio.dataBase64.replace(
+        /^data:audio\/[a-zA-Z0-9.+-]+(?:;[^;,]+)*;base64,/,
+        '',
+      );
+      const bytes = Buffer.from(cleanB64, 'base64');
+      const form = new FormData();
+      form.append('file', new Blob([bytes], { type: cleanMime }), `announcement.${ext}`);
+      form.append('model', 'whisper-large-v3-turbo');
+      form.append('response_format', 'json');
+
+      const whisperRes = await fetchFn('https://api.groq.com/openai/v1/audio/transcriptions', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${this.apiKey}` },
+        body: form,
+        signal,
+      }).catch((err) => {
+        throw classifyProviderError(err);
+      });
+
+      if (!whisperRes.ok) {
+        throw classifyProviderError({ status: whisperRes.status, message: `Groq Whisper (${whisperRes.status})` });
+      }
+      const whisperJson = (await whisperRes.json()) as { text?: string };
+      const transcript = (whisperJson?.text ?? '').trim();
+      effectivePayload = {
+        ...payload,
+        audio: undefined,
+        promptText: `${payload.promptText}\n\n<AUDIO_TRANSCRIPTION_FROM_WHISPER>\n${transcript || '[No audible speech detected in the audio clip]'}\n</AUDIO_TRANSCRIPTION_FROM_WHISPER>`,
+      };
+    }
+
+    const buildBody = (modelId: string): Record<string, unknown> => {
+      const body: Record<string, unknown> = {
+        model: modelId,
+        messages: buildOpenAiMessages(effectivePayload),
+        temperature: effectivePayload.temperature ?? 0.2,
+        max_tokens: effectivePayload.maxOutputTokens ?? 2048,
+      };
+      if (effectivePayload.jsonSchema && !effectivePayload.functionDeclarations) {
+        body.response_format = { type: 'json_object' };
+      }
+      if (effectivePayload.functionDeclarations && effectivePayload.functionDeclarations.length > 0) {
+        body.tools = effectivePayload.functionDeclarations.map((fn) => ({
+          type: 'function',
+          function: {
+            name: fn.name,
+            description: fn.description,
+            parameters: fn.parameters ?? { type: 'object', properties: {} },
+          },
+        }));
+      }
+      return body;
     };
 
-    if (payload.jsonSchema && !payload.functionDeclarations) {
-      body.response_format = { type: 'json_object' };
-    }
-    if (payload.functionDeclarations && payload.functionDeclarations.length > 0) {
-      body.tools = payload.functionDeclarations.map((fn) => ({
-        type: 'function',
-        function: {
-          name: fn.name,
-          description: fn.description,
-          parameters: fn.parameters ?? { type: 'object', properties: {} },
+    try {
+      const { json } = await fetchJsonWithClassification({
+        url: 'https://api.groq.com/openai/v1/chat/completions',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${this.apiKey}`,
         },
-      }));
+        body: buildBody(this.config.model),
+        signal,
+        providerLabel: 'Groq',
+        fetchImpl: this.fetchImpl,
+      });
+
+      return parseOpenAiStyleChatCompletion(json, effectivePayload.jsonSchema !== undefined);
+    } catch (err) {
+      if (
+        err instanceof ProviderExecutionError &&
+        err.statusCode === 404 &&
+        this.config.model !== 'openai/gpt-oss-120b'
+      ) {
+        const { json } = await fetchJsonWithClassification({
+          url: 'https://api.groq.com/openai/v1/chat/completions',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${this.apiKey}`,
+          },
+          body: buildBody('openai/gpt-oss-120b'),
+          signal,
+          providerLabel: 'Groq',
+          fetchImpl: this.fetchImpl,
+        });
+        return parseOpenAiStyleChatCompletion(json, effectivePayload.jsonSchema !== undefined);
+      }
+      throw err;
     }
-
-    const { json } = await fetchJsonWithClassification({
-      url: 'https://api.groq.com/openai/v1/chat/completions',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${this.apiKey}`,
-      },
-      body,
-      signal,
-      providerLabel: 'Groq',
-      fetchImpl: this.fetchImpl,
-    });
-
-    return parseOpenAiStyleChatCompletion(json, payload.jsonSchema !== undefined);
   }
 }
 
@@ -350,12 +432,40 @@ class CloudflareWorkersAiAdapter implements AiProviderAdapter {
       success?: boolean;
       result?: {
         response?: string;
-        usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
+        choices?: Array<{
+          message?: {
+            content?: string | null;
+            tool_calls?: Array<{
+              id?: string;
+              function?: { name?: string; arguments?: string };
+            }>;
+          };
+        }>;
+        usage?: {
+          prompt_tokens?: number;
+          completion_tokens?: number;
+          total_tokens?: number;
+        };
       };
       errors?: Array<{ message?: string }>;
     };
 
-    if (data?.success === false || typeof data?.result?.response !== 'string') {
+    if (data?.success === false) {
+      throw new ProviderExecutionError({
+        message: data?.errors?.[0]?.message || 'Invalid response from Cloudflare Workers AI.',
+        category: 'invalid_response',
+        retryableWithinProvider: false,
+      });
+    }
+
+    if (Array.isArray(data?.result?.choices) && data.result.choices.length > 0) {
+      return parseOpenAiStyleChatCompletion(
+        { choices: data.result.choices, usage: data.result.usage },
+        payload.jsonSchema !== undefined,
+      );
+    }
+
+    if (typeof data?.result?.response !== 'string') {
       throw new ProviderExecutionError({
         message: data?.errors?.[0]?.message || 'Invalid response from Cloudflare Workers AI.',
         category: 'invalid_response',
@@ -403,39 +513,60 @@ class OpenRouterAdapter implements AiProviderAdapter {
       });
     }
 
-    const body: Record<string, unknown> = {
-      model: this.config.model,
-      messages: buildOpenAiMessages(payload),
-      temperature: payload.temperature ?? 0.2,
-      max_tokens: payload.maxOutputTokens ?? 2048,
+    const buildBody = (modelId: string): Record<string, unknown> => {
+      const body: Record<string, unknown> = {
+        model: modelId,
+        messages: buildOpenAiMessages(payload),
+        temperature: payload.temperature ?? 0.2,
+        max_tokens: payload.maxOutputTokens ?? 2048,
+      };
+      if (payload.functionDeclarations && payload.functionDeclarations.length > 0) {
+        body.tools = payload.functionDeclarations.map((fn) => ({
+          type: 'function',
+          function: {
+            name: fn.name,
+            description: fn.description,
+            parameters: fn.parameters ?? { type: 'object', properties: {} },
+          },
+        }));
+      }
+      return body;
     };
 
-    if (payload.functionDeclarations && payload.functionDeclarations.length > 0) {
-      body.tools = payload.functionDeclarations.map((fn) => ({
-        type: 'function',
-        function: {
-          name: fn.name,
-          description: fn.description,
-          parameters: fn.parameters ?? { type: 'object', properties: {} },
+    const callOpenRouter = async (modelId: string) => {
+      const { json } = await fetchJsonWithClassification({
+        url: 'https://openrouter.ai/api/v1/chat/completions',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${this.apiKey}`,
+          'HTTP-Referer': 'https://metromitra.ai',
+          'X-Title': 'MetroMitra AI',
         },
-      }));
+        body: buildBody(modelId),
+        signal,
+        providerLabel: 'OpenRouter',
+        fetchImpl: this.fetchImpl,
+      });
+      return parseOpenAiStyleChatCompletion(json, payload.jsonSchema !== undefined);
+    };
+
+    try {
+      return await callOpenRouter(this.config.model);
+    } catch (err) {
+      if (err instanceof ProviderExecutionError && err.statusCode === 404) {
+        const fallbackModels = ['google/gemma-4-26b-a4b-it:free', 'openrouter/free'].filter(
+          (m) => m !== this.config.model,
+        );
+        for (const fallbackModel of fallbackModels) {
+          try {
+            return await callOpenRouter(fallbackModel);
+          } catch {
+            // try next free OpenRouter model
+          }
+        }
+      }
+      throw err;
     }
-
-    const { json } = await fetchJsonWithClassification({
-      url: 'https://openrouter.ai/api/v1/chat/completions',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${this.apiKey}`,
-        'HTTP-Referer': 'https://metromitra.ai',
-        'X-Title': 'MetroMitra AI',
-      },
-      body,
-      signal,
-      providerLabel: 'OpenRouter',
-      fetchImpl: this.fetchImpl,
-    });
-
-    return parseOpenAiStyleChatCompletion(json, payload.jsonSchema !== undefined);
   }
 }
 

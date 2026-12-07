@@ -31,6 +31,7 @@ import { AgenticResponseCard } from '@/components/AgenticResponseCard';
 import { OfflineAiNotice } from '@/components/OfflineAiNotice';
 import { prepareAudioForUpload, type PreparedAudioPayload } from '@/utils/audioRecording';
 import { prepareImageForUpload, type PreparedImagePayload } from '@/utils/imageCompression';
+import { parseApiJsonSafely } from '@/utils/safeApiResponse';
 
 interface ChatTurn {
   id: string;
@@ -111,15 +112,25 @@ export function AssistantPage() {
 
   useEffect(() => {
     return () => {
+      abortRef.current?.abort();
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
       if (attachment?.previewUrl) {
         URL.revokeObjectURL(attachment.previewUrl);
       }
+    };
+  }, [attachment?.previewUrl]);
+
+  useEffect(() => {
+    return () => {
       if (audioAttachment?.previewUrl) {
         URL.revokeObjectURL(audioAttachment.previewUrl);
       }
-      abortRef.current?.abort();
     };
-  }, [attachment, audioAttachment]);
+  }, [audioAttachment?.previewUrl]);
 
   const buildContext = (): PassengerMobilityContext =>
     buildMobilityContext({
@@ -248,13 +259,10 @@ export function AssistantPage() {
         }),
       });
 
-      const body = (await res.json()) as AiApiResponse & {
-        error?: { message?: string };
-      };
-
-      if (!res.ok) {
-        throw new Error(body.error?.message || `Request failed (${res.status})`);
-      }
+      const body = await parseApiJsonSafely<AiApiResponse>(
+        res,
+        `Request failed (${res.status})`,
+      );
 
       setTurns((prev) => [
         ...prev,

@@ -37,12 +37,12 @@ export const envSchema = z
     GOOGLE_CLOUD_PROJECT: optionalNonEmptyString,
     GOOGLE_CLOUD_LOCATION: z.string().trim().min(1).default('global'),
     GROQ_API_KEY: optionalNonEmptyString,
-    GROQ_MODEL: z.string().trim().min(1).default('llama-3.3-70b-versatile'),
+    GROQ_MODEL: z.string().trim().min(1).default('openai/gpt-oss-120b'),
     CLOUDFLARE_ACCOUNT_ID: optionalNonEmptyString,
     CLOUDFLARE_API_TOKEN: optionalNonEmptyString,
     CLOUDFLARE_MODEL: z.string().trim().min(1).default('@cf/meta/llama-3.3-70b-instruct-fp8-fast'),
     OPENROUTER_API_KEY: optionalNonEmptyString,
-    OPENROUTER_MODEL: z.string().trim().min(1).default('meta-llama/llama-3.3-70b-instruct:free'),
+    OPENROUTER_MODEL: z.string().trim().min(1).default('google/gemma-4-26b-a4b-it:free'),
     AI_FALLBACK_ENABLED: z
       .enum(['true', 'false'])
       .optional()

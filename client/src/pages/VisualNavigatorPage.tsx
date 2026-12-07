@@ -35,6 +35,7 @@ import {
   prepareImageForUpload,
   type PreparedImagePayload,
 } from '@/utils/imageCompression';
+import { parseApiJsonSafely } from '@/utils/safeApiResponse';
 import {
   readLastVisualSummary,
   saveLastVisualSummary,
@@ -70,12 +71,17 @@ export function VisualNavigatorPage() {
 
   useEffect(() => {
     return () => {
+      abortRef.current?.abort();
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
       if (preparedImage?.previewUrl) {
         URL.revokeObjectURL(preparedImage.previewUrl);
       }
-      abortRef.current?.abort();
     };
-  }, [preparedImage]);
+  }, [preparedImage?.previewUrl]);
 
   const buildContext = (langOverride?: SupportedLanguage): PassengerMobilityContext => ({
     ...buildMobilityContext({
@@ -186,13 +192,10 @@ export function VisualNavigatorPage() {
         }),
       });
 
-      const body = (await res.json()) as AiApiResponse & {
-        error?: { message?: string };
-      };
-
-      if (!res.ok) {
-        throw new Error(body.error?.message || `Request failed (${res.status})`);
-      }
+      const body = await parseApiJsonSafely<AiApiResponse>(
+        res,
+        `Request failed (${res.status})`,
+      );
 
       setResult(body);
       saveLastVisualSummary({
