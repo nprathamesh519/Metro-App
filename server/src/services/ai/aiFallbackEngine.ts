@@ -54,6 +54,7 @@ export class AiFallbackEngine {
     const startMs = Date.now();
     const deadlineAtMs = startMs + options.totalDeadlineMs;
     const attemptedProviders: AiProviderSlotId[] = [];
+    const seenCategories = new Set<string>();
     let lastError: ProviderExecutionError | null = null;
     let sawConfigured = false;
     let sawCompatible = false;
@@ -246,6 +247,7 @@ export class AiFallbackEngine {
         return outcome.res;
       }
       lastError = outcome.error;
+      seenCategories.add(outcome.error.category);
     }
 
     // If every compatible provider was in cooldown and none were tried yet, probe them cleanly before failing
@@ -258,6 +260,7 @@ export class AiFallbackEngine {
           return outcome.res;
         }
         lastError = outcome.error;
+        seenCategories.add(outcome.error.category);
       }
     }
 
@@ -285,7 +288,11 @@ export class AiFallbackEngine {
           'GEMINI_AUTH_ERROR',
         );
       }
-      if (lastError.category === 'rate_limit') {
+      if (
+        lastError.category === 'rate_limit' &&
+        !seenCategories.has('temporary_upstream') &&
+        !seenCategories.has('network_error')
+      ) {
         throw new AppError(
           'AI providers are temporarily rate-limited. Please wait briefly and try again.',
           429,

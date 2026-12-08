@@ -183,8 +183,12 @@ function inferImageMimeType(file: File): SupportedImageMimeType | null {
   if (SUPPORTED_IMAGE_MIME_TYPES.includes(normalized as SupportedImageMimeType)) {
     return normalized as SupportedImageMimeType;
   }
+  // Accept browser-decodable camera formats (e.g. HEIC/HEIF/BMP) and normalize to JPEG via canvas
+  if (normalized.startsWith('image/')) {
+    return 'image/jpeg';
+  }
   const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
-  if (ext === 'jpg' || ext === 'jpeg') return 'image/jpeg';
+  if (ext === 'jpg' || ext === 'jpeg' || ext === 'heic' || ext === 'heif') return 'image/jpeg';
   if (ext === 'png') return 'image/png';
   if (ext === 'webp') return 'image/webp';
   return null;

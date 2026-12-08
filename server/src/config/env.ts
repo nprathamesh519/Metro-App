@@ -20,7 +20,7 @@ export const envSchema = z
     TRUST_PROXY: booleanString,
     RATE_LIMIT_WINDOW_MS: z.coerce.number().int().min(1000).default(60_000),
     RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(10_000).default(100),
-    AI_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(1000).default(30),
+    AI_RATE_LIMIT_MAX: z.coerce.number().int().min(1).max(1000).default(60),
     GEMINI_API_KEY: optionalNonEmptyString,
     GEMINI_API_KEY_1: optionalNonEmptyString,
     GEMINI_API_KEY_2: optionalNonEmptyString,
@@ -42,7 +42,11 @@ export const envSchema = z
     CLOUDFLARE_API_TOKEN: optionalNonEmptyString,
     CLOUDFLARE_MODEL: z.string().trim().min(1).default('@cf/meta/llama-3.3-70b-instruct-fp8-fast'),
     OPENROUTER_API_KEY: optionalNonEmptyString,
-    OPENROUTER_MODEL: z.string().trim().min(1).default('nvidia/nemotron-3.5-super-vl:free'),
+    OPENROUTER_MODEL: z
+      .string()
+      .trim()
+      .min(1)
+      .default('nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free'),
     AI_FALLBACK_ENABLED: z
       .enum(['true', 'false'])
       .optional()

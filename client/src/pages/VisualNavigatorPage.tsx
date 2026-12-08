@@ -285,7 +285,7 @@ export function VisualNavigatorPage() {
         <input
           ref={cameraInputRef}
           type="file"
-          accept="image/jpeg,image/png,image/webp"
+          accept="image/*"
           capture="environment"
           onChange={handleFileChange}
           className="sr-only"
@@ -294,7 +294,7 @@ export function VisualNavigatorPage() {
         <input
           ref={uploadInputRef}
           type="file"
-          accept="image/jpeg,image/png,image/webp"
+          accept="image/*"
           onChange={handleFileChange}
           className="sr-only"
           aria-label={t.visualNavigatorPage.uploadImageBtn}
@@ -304,7 +304,16 @@ export function VisualNavigatorPage() {
           <button
             type="button"
             disabled={preparingImage || analyzing}
-            onClick={() => setCameraOpen(true)}
+            onClick={() => {
+              if (
+                typeof navigator !== 'undefined' &&
+                typeof navigator.mediaDevices?.getUserMedia === 'function'
+              ) {
+                setCameraOpen(true);
+              } else {
+                cameraInputRef.current?.click();
+              }
+            }}
             className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#7C3AED] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#6D28D9] disabled:opacity-60"
           >
             <Camera className="h-4 w-4" aria-hidden="true" />

@@ -590,7 +590,7 @@ class OpenRouterAdapter implements AiProviderAdapter {
         (err.statusCode === 404 || err.statusCode === 429)
       ) {
         const fallbackModels = [
-          'nvidia/nemotron-3.5-super-vl:free',
+          'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
           'openrouter/free',
           'google/gemma-4-26b-a4b-it:free',
         ].filter((m) => m !== this.config.model);

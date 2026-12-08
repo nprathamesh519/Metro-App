@@ -27,6 +27,7 @@ import { OfflineAiNotice } from '@/components/OfflineAiNotice';
 import { Link } from 'react-router-dom';
 import { StatusBadge } from '@/components/StatusBadge';
 import { prepareImageForUpload, type PreparedImagePayload } from '@/utils/imageCompression';
+import { parseApiJsonSafely } from '@/utils/safeApiResponse';
 
 export function IssueReportPage() {
   const { preferences, journeyDraft, t } = usePreferences();
@@ -145,10 +146,10 @@ export function IssueReportPage() {
           language: preferences.language,
         }),
       });
-      const body = (await res.json()) as IssueReportResponse & { error?: { message?: string } };
-      if (!res.ok) {
-        throw new Error(body.error?.message || `Report generation failed (${res.status}).`);
-      }
+      const body = await parseApiJsonSafely<IssueReportResponse>(
+        res,
+        `Report generation failed (${res.status}).`,
+      );
       setResult(body);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to generate report draft.');
@@ -267,7 +268,7 @@ export function IssueReportPage() {
         <input
           ref={cameraInputRef}
           type="file"
-          accept="image/jpeg,image/png,image/webp"
+          accept="image/*"
           capture="environment"
           onChange={handleFileChange}
           className="sr-only"
@@ -276,7 +277,7 @@ export function IssueReportPage() {
         <input
           ref={uploadInputRef}
           type="file"
-          accept="image/jpeg,image/png,image/webp"
+          accept="image/*"
           onChange={handleFileChange}
           className="sr-only"
           aria-label={t.visualNavigatorPage.uploadImageBtn}
@@ -286,7 +287,16 @@ export function IssueReportPage() {
           <button
             type="button"
             disabled={preparingImage || generating}
-            onClick={() => setCameraOpen(true)}
+            onClick={() => {
+              if (
+                typeof navigator !== 'undefined' &&
+                typeof navigator.mediaDevices?.getUserMedia === 'function'
+              ) {
+                setCameraOpen(true);
+              } else {
+                cameraInputRef.current?.click();
+              }
+            }}
             className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#0F766E] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0D655E] disabled:opacity-50"
           >
             <Camera className="h-4 w-4" aria-hidden="true" />

@@ -9,6 +9,63 @@ interface CameraCaptureModalProps {
   onFallbackFilePicker: () => void;
 }
 
+async function openPreferredCameraStream(facingMode: 'environment' | 'user'): Promise<MediaStream> {
+  const mediaDevices = navigator.mediaDevices;
+  try {
+    return await mediaDevices.getUserMedia({
+      video: {
+        facingMode: { ideal: facingMode },
+        width: { ideal: 1280 },
+        height: { ideal: 720 },
+      },
+      audio: false,
+    });
+  } catch (err) {
+    if (
+      err instanceof DOMException &&
+      (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')
+    ) {
+      throw err;
+    }
+    // Fall back to simplest constraint for desktop webcams or devices that reject facingMode/resolution
+    return await mediaDevices.getUserMedia({
+      video: true,
+      audio: false,
+    });
+  }
+}
+
+function waitForVideoDimensions(video: HTMLVideoElement, timeoutMs = 2500): Promise<void> {
+  if (video.readyState >= 1 && video.videoWidth > 0 && video.videoHeight > 0) {
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      video.removeEventListener('loadedmetadata', finish);
+      video.removeEventListener('canplay', finish);
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = window.setTimeout(finish, timeoutMs);
+    video.addEventListener('loadedmetadata', finish, { once: true });
+    video.addEventListener('canplay', finish, { once: true });
+  });
+}
+
+function dataUrlToBlob(dataUrl: string): Blob {
+  const [header, b64] = dataUrl.split(',');
+  const mime = /data:([^;]+)/.exec(header ?? '')?.[1] || 'image/jpeg';
+  const binary = atob(b64 ?? '');
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: mime });
+}
+
 export function CameraCaptureModal({
   open,
   onClose,
@@ -20,6 +77,7 @@ export function CameraCaptureModal({
   const streamRef = useRef<MediaStream | null>(null);
 
   const [facingMode, setFacingMode] = useState<'environment' | 'user'>('environment');
+  const [retryTick, setRetryTick] = useState(0);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [streamReady, setStreamReady] = useState(false);
@@ -35,6 +93,9 @@ export function CameraCaptureModal({
       }
       streamRef.current = null;
     }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
     setStreamReady(false);
   }, []);
 
@@ -48,12 +109,16 @@ export function CameraCaptureModal({
   }, []);
 
   useEffect(() => {
+    if (!open) {
+      stopStream();
+      setError(null);
+      clearCapturedPreview();
+    }
+  }, [open, stopStream, clearCapturedPreview]);
+
+  useEffect(() => {
     if (!open || capturedPreview) {
       stopStream();
-      if (!open) {
-        setError(null);
-        clearCapturedPreview();
-      }
       return;
     }
 
@@ -71,10 +136,7 @@ export function CameraCaptureModal({
       }
 
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: facingMode } },
-          audio: false,
-        });
+        const stream = await openPreferredCameraStream(facingMode);
         if (cancelled) {
           for (const track of stream.getTracks()) {
             track.stop();
@@ -82,11 +144,17 @@ export function CameraCaptureModal({
           return;
         }
         streamRef.current = stream;
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          await videoRef.current.play().catch(() => undefined);
+        const videoEl = videoRef.current;
+        if (videoEl) {
+          videoEl.muted = true;
+          videoEl.playsInline = true;
+          videoEl.srcObject = stream;
+          await videoEl.play().catch(() => undefined);
+          await waitForVideoDimensions(videoEl);
         }
-        setStreamReady(true);
+        if (!cancelled) {
+          setStreamReady(true);
+        }
       } catch (err) {
         if (cancelled) {
           return;
@@ -96,7 +164,10 @@ export function CameraCaptureModal({
           (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')
         ) {
           setError(t.cameraModal.permissionDeniedError);
-        } else if (err instanceof DOMException && err.name === 'NotFoundError') {
+        } else if (
+          err instanceof DOMException &&
+          (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError')
+        ) {
           setError(t.cameraModal.noCameraError);
         } else {
           setError(t.cameraModal.unsupportedError);
@@ -115,10 +186,10 @@ export function CameraCaptureModal({
       stopStream();
     };
   }, [
-    capturedPreview,
-    clearCapturedPreview,
+    Boolean(capturedPreview),
     facingMode,
     open,
+    retryTick,
     stopStream,
     t.cameraModal.noCameraError,
     t.cameraModal.permissionDeniedError,
@@ -142,9 +213,19 @@ export function CameraCaptureModal({
     return null;
   }
 
+  const finalizeCapturedBlob = (blob: Blob) => {
+    const file = new File([blob], `camera-capture-${Date.now()}.jpg`, {
+      type: 'image/jpeg',
+    });
+    const url = URL.createObjectURL(blob);
+    stopStream();
+    setCapturedPreview({ file, url });
+  };
+
   const handleCapturePhoto = () => {
     const video = videoRef.current;
     if (!video || video.videoWidth === 0 || video.videoHeight === 0) {
+      setError(t.cameraModal.unsupportedError);
       return;
     }
 
@@ -153,21 +234,23 @@ export function CameraCaptureModal({
     canvas.height = video.videoHeight;
     const ctx = canvas.getContext('2d');
     if (!ctx) {
+      setError(t.cameraModal.unsupportedError);
       return;
     }
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
     canvas.toBlob(
       (blob) => {
-        if (!blob) {
+        if (blob) {
+          finalizeCapturedBlob(blob);
           return;
         }
-        const file = new File([blob], `camera-capture-${Date.now()}.jpg`, {
-          type: 'image/jpeg',
-        });
-        const url = URL.createObjectURL(blob);
-        stopStream();
-        setCapturedPreview({ file, url });
+        try {
+          const fallbackBlob = dataUrlToBlob(canvas.toDataURL('image/jpeg', 0.92));
+          finalizeCapturedBlob(fallbackBlob);
+        } catch {
+          setError(t.cameraModal.unsupportedError);
+        }
       },
       'image/jpeg',
       0.92,
@@ -179,9 +262,9 @@ export function CameraCaptureModal({
       return;
     }
     const { file } = capturedPreview;
+    onClose();
     clearCapturedPreview();
     onCaptureFile(file);
-    onClose();
   };
 
   const handleRetake = () => {
@@ -242,17 +325,27 @@ export function CameraCaptureModal({
           ) : error ? (
             <div className="space-y-4 rounded-2xl border border-[#EA4335]/35 bg-[#EA4335]/10 p-5 text-center">
               <p className="text-sm font-semibold text-[#991B1B]">{error}</p>
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onFallbackFilePicker();
-                }}
-                className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#7C3AED] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#6D28D9]"
-              >
-                <Upload className="h-4 w-4" aria-hidden="true" />
-                <span>{t.cameraModal.useFileFallbackBtn}</span>
-              </button>
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setRetryTick((prev) => prev + 1)}
+                  className="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                >
+                  <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                  <span>{t.visualNavigatorPage.retryBtn}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onFallbackFilePicker();
+                  }}
+                  className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#7C3AED] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#6D28D9]"
+                >
+                  <Upload className="h-4 w-4" aria-hidden="true" />
+                  <span>{t.cameraModal.useFileFallbackBtn}</span>
+                </button>
+              </div>
             </div>
           ) : (
             <div className="space-y-4">
